@@ -1,0 +1,229 @@
+/* ExamClass Webseite: klickbares iPad (App zum Durchschauen).
+   Nachgebaut aus dem echten App-Code (SwiftUI, iPadOS-Systemfarben hell/dunkel). */
+
+/* ---------- Steuerung über dem iPad ---------- */
+.demo{max-width:1000px}
+.demo-ctrl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:center;margin:0 auto 14px}
+.demo-seg{display:inline-flex;background:var(--soft2);border-radius:999px;padding:4px;gap:2px}
+.demo-seg button{appearance:none;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--mute);padding:9px 18px;border-radius:999px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px;transition:background .2s,color .2s;white-space:nowrap}
+.demo-seg button svg{width:17px;height:17px}
+.demo-seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,22,38,.14)}
+.demo-seg button:hover{color:var(--ink)}
+.demo-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 26px;max-width:900px}
+.demo-chips button{appearance:none;border:1px solid var(--line,#e2e6ec);background:#fff;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:36px;transition:border-color .2s,background .2s,color .2s}
+.demo-chips button:hover{border-color:var(--accent)}
+.demo-chips button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.demo-chips .grp{width:100%;text-align:center;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.demo-cap{max-width:760px;margin:22px auto 0;text-align:center;color:var(--mute);font-size:15.5px;line-height:1.55;min-height:3.1em}
+.demo-cap b{color:var(--ink)}
+.demo-cap .go{appearance:none;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:14.5px;border-radius:999px;padding:8px 16px;margin:10px 4px 0;cursor:pointer;min-height:40px}
+.demo-hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+
+/* ---------- iPad-Rahmen ---------- */
+.ipadf{position:relative;background:#1d1f23;border-radius:min(4.2vw,40px);padding:min(1.7vw,16px);box-shadow:0 40px 60px rgba(11,22,38,.22),0 8px 16px rgba(11,22,38,.10),inset 0 0 0 1.5px #3a3d44}
+.ipadf::before{content:"";position:absolute;top:50%;left:min(.7vw,6px);width:min(.5vw,5px);height:min(.5vw,5px);border-radius:50%;background:#2c2f35;transform:translateY(-50%)}
+.ipads{position:relative;aspect-ratio:1180/820;border-radius:min(2.2vw,20px);overflow:hidden;background:#000;isolation:isolate}
+.ipads>.ec{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0;transform:scale(var(--s,.7))}
+
+/* ---------- Bildschirm (iPadOS-Farben) ---------- */
+.ec{--bg:#f2f2f7;--card:#fff;--l1:#000;--l2:rgba(60,60,67,.6);--l3:rgba(60,60,67,.3);--sep:rgba(60,60,67,.2);--acc:#007aff;--org:#ff9500;--red:#ff3b30;--grn:#34c759;--gry:#8e8e93;--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);--bar:rgba(247,247,247,.96);--glass:rgba(255,255,255,.82);--glassb:rgba(0,0,0,.08);--menu:rgba(250,250,250,.96);--rim:#fff;--knob:#fff;--segsel:#fff;--tileb:rgba(60,60,67,.14);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.29;letter-spacing:-.01em;color:var(--l1);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;text-align:left}
+.ec.dark{--bg:#000;--card:#1c1c1e;--l1:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.65);--acc:#0a84ff;--org:#ff9f0a;--red:#ff453a;--grn:#30d158;--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.36);--bar:rgba(18,18,18,.96);--glass:rgba(58,58,60,.82);--glassb:rgba(255,255,255,.1);--menu:rgba(44,44,46,.97);--rim:#000;--knob:#fff;--segsel:#636366;--tileb:rgba(84,84,88,.5)}
+.ec *{box-sizing:border-box}
+.ec svg.i{display:inline-block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.12em}
+.ec svg.i .f{fill:currentColor;stroke:none}
+.ec .sb{height:24px;flex:none;display:flex;align-items:center;gap:10px;padding:0 22px;font-size:15px;font-weight:600;letter-spacing:0}
+.ec .sb .dt{font-weight:500}
+.ec .sb .r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.ec .bat{display:inline-flex;align-items:center;justify-content:center;width:27px;height:13px;border-radius:4px;background:var(--l1);color:var(--bg);font-size:10px;font-weight:800;letter-spacing:-.04em}
+.ec .scr{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.ec .scr.in{animation:ecin .32s cubic-bezier(.2,.8,.2,1)}
+.ec .scr.out{animation:ecout .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes ecin{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ecout{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+.ec .body{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+.ec .body::-webkit-scrollbar{width:6px}.ec .body::-webkit-scrollbar-thumb{background:var(--l3);border-radius:3px}
+
+/* Navigationsleiste (iPadOS 26: runde Glas-Knöpfe) */
+.ec .nb{height:58px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;position:relative;z-index:3}
+.ec .nb .t{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:600;font-size:17px;white-space:nowrap;pointer-events:none}
+.ec .nb .sp{flex:1}
+.ec .gb,.ec .gc{height:44px;min-width:44px;border-radius:22px;background:var(--glass);box-shadow:0 1px 4px rgba(0,0,0,.12),inset 0 0 0 .5px var(--glassb);display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--l1);font-size:17px;white-space:nowrap;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ec .gb{width:44px;font-size:21px}
+.ec .gc{padding:0 16px;color:var(--acc)}
+.ec .gc.red{color:var(--red)}
+.ec .gc.lab{color:var(--l1);font-size:15px;font-weight:500;cursor:default}
+.ec .gc.lab svg{color:var(--l1)}
+.ec .gc.pro{background:var(--acc);color:#fff;font-weight:600}
+.ec .gc.org{background:color-mix(in srgb,var(--org) 18%,var(--glass));color:var(--org)}
+.ec .grpc{display:inline-flex;height:44px;border-radius:22px;background:var(--glass);box-shadow:0 1px 4px rgba(0,0,0,.12),inset 0 0 0 .5px var(--glassb);align-items:center;padding:0 4px}
+.ec .grpc>span{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--l1);font-size:20px;cursor:pointer;padding:0 8px}
+.ec .grpc>span.txt{font-size:15px;color:var(--l2);cursor:default;padding:0 4px;min-width:0}
+.ec .lt{font-size:34px;font-weight:700;letter-spacing:.01em;padding:2px 24px 10px;line-height:1.2}
+.ec .pad{padding:0 28px 28px}
+
+/* Listen (inset grouped) */
+.ec .sec{margin:0 24px 24px}
+.ec .sec-h{font-size:17px;font-weight:600;color:var(--l2);padding:6px 22px 8px;display:flex;align-items:center;gap:8px}
+.ec .sec-h.red{color:var(--red)}.ec .sec-h.org{color:var(--org)}
+.ec .ecard{background:var(--card);border-radius:26px;overflow:hidden}
+.ec .sec-f{font-size:13px;color:var(--l2);padding:8px 22px 0;line-height:1.35}
+.ec .row{min-height:52px;padding:11px 22px;display:flex;align-items:center;gap:14px;position:relative}
+.ec .row+.row::before{content:"";position:absolute;top:0;left:22px;right:0;border-top:.5px solid var(--sep)}
+.ec .row.ind+.row.ind::before,.ec .row.ind::before{left:66px}
+.ec [data-go],.ec [data-act]{cursor:pointer}
+.ec .row[data-go]:hover,.ec .row[data-act]:hover{background:var(--fill)}
+.ec .grow{flex:1;min-width:0}
+.ec .s2{color:var(--l2)}
+.ec .acc{color:var(--acc)}.ec .red{color:var(--red)}.ec .org{color:var(--org)}.ec .grn{color:var(--grn)}
+.ec .chev{color:var(--l3);font-size:15px;stroke-width:2.4}
+.ec .cap{font-size:12px}.ec .cap2{font-size:11px}.ec .callout{font-size:16px}.ec .fn{font-size:13px}.ec .sub{font-size:15px}
+.ec .h{font-weight:600}.ec .t3{font-size:20px}.ec .t2{font-size:22px}
+.ec .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+.ec .ico{width:28px;display:inline-flex;justify-content:center;color:var(--acc);font-size:22px}
+.ec .msg{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:24px 22px}
+.ec .msg .big{font-size:48px;color:var(--acc)}
+.ec .msg .t2{font-weight:600}
+
+/* Knöpfe */
+.ec .bp,.ec .bb{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-size:17px;font-weight:500;padding:0 16px;min-height:38px;cursor:pointer;white-space:nowrap}
+.ec .bp{background:var(--acc);color:#fff}
+.ec .bb{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.ec .bb.red{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.ec .bb.gray{background:var(--fill);color:var(--l1)}
+.ec .bp.lg,.ec .bb.lg{min-height:50px;font-size:20px;font-weight:600;padding:0 22px}
+.ec .bp.wide,.ec .bb.wide{width:100%}
+.ec .dis{opacity:.35;pointer-events:none}
+.ec .bdg{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);white-space:nowrap}
+.ec .bdg.l{font-size:16px;padding:6px 12px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.ec .new{font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px}
+
+/* Schalter, Auswahl, Stepper */
+.ec .tg{width:64px;height:28px;border-radius:14px;background:var(--fill2);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.ec .tg::after{content:"";position:absolute;left:2px;top:2px;width:38px;height:24px;border-radius:12px;background:var(--knob);box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.ec .tg.on{background:var(--grn)}
+.ec .tg.on::after{transform:translateX(22px)}
+.ec .pk{color:var(--l2);display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.ec .pk svg{font-size:13px;stroke-width:2.2}
+.ec .stp{display:inline-flex;background:var(--fill);border-radius:999px;height:34px;align-items:center}
+.ec .stp span{width:46px;text-align:center;font-size:22px;line-height:34px;cursor:pointer;color:var(--l1)}
+.ec .stp span+span{border-left:1px solid var(--sep)}
+.ec .seg{display:flex;background:var(--fill);border-radius:999px;padding:3px;margin:0 2px}
+.ec .seg span{flex:1;text-align:center;padding:7px 10px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer}
+.ec .seg span.on{background:var(--segsel);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ec .field{background:var(--fill);border-radius:14px;padding:14px 16px;font-size:20px}
+.ec .tf{color:var(--l1)}.ec .tf.ph{color:var(--l3)}
+
+/* Kacheln */
+.ec .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.ec .tile{background:var(--card);border-radius:20px;border:1px solid var(--tileb);padding:22px;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;cursor:pointer;transition:transform .15s}
+.ec .tile:hover{transform:translateY(-2px)}
+.ec .tile.hi{border:3px solid var(--acc);padding:20px}
+.ec .tile .tic{width:60px;height:60px;border-radius:16px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:4px}
+.ec .tile .tt{font-size:22px;font-weight:600;line-height:1.2}
+.ec .tile .ts{color:var(--l2);line-height:1.3}
+.ec .hd{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.ec .hd .t3{font-weight:600;flex:1}
+
+/* Papier und Schrift */
+.ec .paper{background:#fff;color:#111;position:relative}
+.ec .pdf{font-family:Helvetica,Arial,sans-serif;color:#111}
+.ec .hand{font-family:Noteworthy,"Bradley Hand","Segoe Print","Comic Neue","Marker Felt",cursive}
+.ec canvas.ink{position:absolute;left:0;top:0;touch-action:pan-y}
+.ec .kar{background-color:#fff;background-image:linear-gradient(#a9c3e8 1px,transparent 1px),linear-gradient(90deg,#a9c3e8 1px,transparent 1px);background-size:31.5px 31.5px}
+.ec .kar.small{background-size:12px 12px;background-image:linear-gradient(#bcd0ec .5px,transparent .5px),linear-gradient(90deg,#bcd0ec .5px,transparent .5px)}
+
+/* Werkzeugleisten */
+.ec .bar{background:var(--bar);flex:none}
+.ec .tl{display:flex;align-items:center;gap:6px;padding:2px 12px;height:50px;border-bottom:.5px solid var(--sep)}
+.ec .tb{height:40px;min-width:40px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gry) 40%,transparent);display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--l1);font-size:17px;cursor:pointer;padding:0 0}
+.ec .tb.on{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc);font-size:16px;font-weight:600;padding:0 12px}
+.ec .vd{width:1px;height:26px;background:var(--sep);margin:0 6px}
+.ec .dot{width:32px;height:32px;border-radius:50%;padding:4px;border:3px solid transparent;cursor:pointer;display:inline-flex;margin:0 4px}
+.ec .dot i{display:block;flex:1;border-radius:50%}
+.ec .dot.on{border-color:var(--acc)}
+.ec .dot.dim{opacity:.4}
+.ec .ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;color:var(--acc);cursor:pointer}
+.ec .ib.off{color:var(--l3);cursor:default}
+.ec .pb{display:flex;align-items:center;gap:16px;padding:10px 16px;border-top:.5px solid var(--sep);height:62px}
+.ec .pb .pg{min-width:180px;text-align:center;cursor:pointer}
+.ec .pb .ch{font-size:22px;color:var(--acc);cursor:pointer;display:inline-flex}
+.ec .pb .ch.off{color:var(--l3)}
+.ec .bubble{position:absolute;left:50%;transform:translateX(-50%);top:8px;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:44px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:16px;color:var(--l1);white-space:nowrap;cursor:pointer;z-index:4;animation:ecbub .4s ease}
+@keyframes ecbub{from{opacity:0;transform:translate(-50%,-10px)}}
+
+/* Unterrichts-Mappe */
+.ec .ltb{display:flex;align-items:flex-start;gap:2px;padding:4px 12px 0;height:66px;background:var(--rim);border-bottom:.5px solid var(--sep)}
+.ec .lbtn{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;padding:5px 8px 4px;border-radius:12px;font-size:12px;color:var(--l2);cursor:pointer;position:relative}
+.ec .lbtn svg{font-size:23px;color:var(--l1)}
+.ec .lbtn.on{background:var(--fill2);color:var(--l1);font-weight:600}
+.ec .lbtn.off,.ec .lbtn.off svg{color:var(--l3);cursor:default}
+.ec .lbtn .ul{position:absolute;top:30px;width:22px;height:4px;border-radius:2px}
+.ec .lsep{width:1px;height:36px;background:var(--sep);margin:10px 6px 0}
+.ec .lbb{display:flex;align-items:center;gap:14px;padding:0 16px;height:84px;background:var(--rim);border-top:.5px solid var(--sep)}
+.ec .tagb{height:50px;border-radius:25px;border:1px solid var(--sep);padding:0 16px;display:inline-flex;align-items:center;gap:8px;font-size:18px;color:var(--l2);cursor:pointer}
+.ec .tagb.on{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:var(--acc);color:var(--acc)}
+.ec .tagb.on.star{background:color-mix(in srgb,#ffcc00 22%,transparent);border-color:#e6b800;color:#b38f00}
+.ec.dark .tagb.on.star{color:#ffd60a}
+
+/* Popover, Menü, Abfrage */
+.ec .pop{position:absolute;z-index:20;background:var(--menu);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.25),inset 0 0 0 .5px var(--glassb);padding:18px 22px;animation:ecpop .22s ease}
+@keyframes ecpop{from{opacity:0;transform:scale(.96)}}
+.ec .pop h5{margin:0 0 10px;font-size:16px;font-weight:600;color:var(--l2)}
+.ec .menu{padding:8px 0;min-width:290px}
+.ec .menu .mh{font-size:13px;color:var(--l2);padding:8px 20px 4px}
+.ec .menu .mi{display:flex;align-items:center;gap:12px;padding:10px 20px;font-size:17px;cursor:pointer}
+.ec .menu .mi:hover{background:var(--fill)}
+.ec .menu .mi svg{margin-left:auto;font-size:19px}
+.ec .menu hr{border:0;border-top:6px solid var(--fill);margin:4px 0}
+.ec .shade{position:absolute;inset:0;z-index:19;background:rgba(0,0,0,.001)}
+.ec .shade.dim{background:rgba(0,0,0,.2)}
+.ec .dlg{position:absolute;z-index:20;width:320px;background:var(--menu);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.28);overflow:hidden;animation:ecpop .22s ease;text-align:center}
+.ec .dlg .dt{padding:18px 20px 4px;font-size:15px;font-weight:600;color:var(--l2)}
+.ec .dlg .dm{padding:0 20px 14px;font-size:13px;color:var(--l2);line-height:1.35}
+.ec .dlg .db{border-top:.5px solid var(--sep);padding:14px;font-size:17px;color:var(--acc);cursor:pointer}
+.ec .dlg .db:hover{background:var(--fill)}
+.ec .dlg .db.red{color:var(--red)}
+.ec .dlg .db.b{font-weight:600}
+
+/* Prüfungsraum: Seiten der Schüler */
+.ec .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;padding:16px 22px}
+.ec .wt{cursor:pointer}
+.ec .wt .pg{aspect-ratio:595/842;border-radius:8px;overflow:hidden;background:#fff;border:2px solid color-mix(in srgb,var(--c) 60%,transparent);position:relative}
+.ec .wt .nm{font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec .wt .st{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--l2)}
+.ec .wt .st i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ec .mini{position:absolute;left:0;top:0;width:595px;height:842px;transform-origin:0 0;transform:scale(.265)}
+
+/* Seitenleiste (Korrektur / zurückgegebene Arbeit) */
+.ec .esplit{flex:1;display:flex;min-height:0}
+.ec .esplit .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.ec .esplit .side{width:400px;background:var(--bg);border-left:.5px solid var(--sep);overflow-y:auto;padding-top:8px}
+.ec.light .esplit .side{background:#e9e9ee}
+.ec .side .sec{margin:0 18px 20px}
+.ec .strip{display:flex;align-items:center;gap:10px;padding:8px 18px;font-size:16px;color:var(--l2);border-bottom:.5px solid var(--sep)}
+.ec .pkp{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:12px 22px;border-radius:40px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 6px 24px rgba(0,0,0,.18),inset 0 0 0 .5px var(--glassb);z-index:5}
+.ec .pkp .tool{width:26px;height:74px;position:relative;cursor:pointer;transition:transform .15s}
+.ec .pkp .tool.on{transform:translateY(-8px)}
+.ec .pkp .cl{display:grid;grid-template-columns:repeat(3,28px);gap:8px}
+.ec .pkp .cl i{width:28px;height:28px;border-radius:50%;display:block;cursor:pointer;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.ec .pkp .cl i.on{box-shadow:0 0 0 2px var(--menu),0 0 0 4px var(--l2)}
+.ec .pkp .rb{width:34px;height:34px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--l1)}
+
+/* Start (Anmelden) */
+.ec .login{max-width:520px;margin:0 auto;padding:50px 32px;display:flex;flex-direction:column;gap:34px}
+.ec .role{min-height:84px;border-radius:20px;background:var(--fill2);display:flex;align-items:center;gap:14px;padding:0 24px;font-size:22px;font-weight:600;cursor:pointer}
+.ec .role svg{font-size:28px;width:44px}
+.ec .role.on{background:var(--acc);color:#fff}
+.ec .role .ck{margin-left:auto;font-size:24px}
+
+/* Kleine Bildschirme: nur die Steuerung wird kompakter */
+@media(max-width:760px){
+  .demo-ctrl{gap:10px}
+  .demo-seg button{padding:8px 10px;font-size:13.5px;gap:5px}
+  .demo-seg button svg{width:15px;height:15px}
+  .demo-chips button{font-size:13px;padding:6px 11px}
+  .ipadf{padding:8px;border-radius:18px}
+  .ipads{border-radius:11px}
+}
+@media(prefers-reduced-motion:reduce){.ec .scr.in,.ec .scr.out,.ec .pop,.ec .dlg,.ec .bubble{animation:none}}

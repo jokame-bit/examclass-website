@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="de" class="technik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Technik und Aufbau – ExamClass</title>
+<meta name="description" content="So ist ExamClass aufgebaut: Schul-Server mit Docker im Schulnetz, verschlüsselte Verbindungen mit Certificate Pinning, Ablauf einer Klassenarbeit und Schutzmaßnahmen. Für Schul-IT und Datenschutzbeauftragte.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/technik.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ExamClass Startseite">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0b2a4f"/><rect x="17" y="12" width="30" height="40" rx="5" fill="#fff"/><path d="M23 22h18M23 29h18M23 36h10" stroke="#9db6d6" stroke-width="2.6" stroke-linecap="round"/><path d="M33 41l4 4 9-10" fill="none" stroke="#c1121f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ExamClass
+    </a>
+    <nav aria-label="Hauptmenü" style="display:contents">
+      <ul>
+        <li><a href="index.html#fuer-wen">Für wen</a></li>
+        <li><a href="index.html#daten">Datenschutz</a></li>
+        <li><a href="index.html#ablauf">Ablauf</a></li>
+        <li><a href="index.html#funktionen">Funktionen</a></li>
+        <li><a href="index.html#einfuehrung">Einführung</a></li>
+        <li><a href="technik.html" aria-current="page">Technik</a></li>
+      </ul>
+    </nav>
+    <a class="btn primary small nav-cta" href="index.html#kontakt">Kontakt</a>
+    <button class="menu-btn" aria-label="Menü öffnen" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="inhalt">
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Technik und Aufbau</span>
+    <h1><span class="line"><span>So funktioniert</span></span><span class="line"><span>ExamClass.</span></span></h1>
+    <p class="lead">Hier ist aufgezeichnet, wie ExamClass an einer ganzen Schule läuft: von Apple über den Server im Serverraum bis zum einzelnen iPad im Klassenraum. Jede Schule bekommt einen eigenen Server. Alle iPads der Schule sprechen nur mit diesem einen Server, und zwar verschlüsselt. Die Seite richtet sich vor allem an Schul-IT und Datenschutzbeauftragte.</p>
+    <p class="lead" style="animation-delay:.38s">ExamClass ist für die privaten iPads der Schüler gebaut. Ein MDM braucht die Schule dafür nicht. Hat sie eins, kann sie ihre Schul-iPads zusätzlich darüber einrichten.</p>
+  </div>
+</section>
+
+<nav class="subnav" aria-label="Abschnitte">
+  <div class="wrap">
+    <a href="#schule">Überblick</a><a href="#rollen">Rollen</a><a href="#einfuehrung">Einführung</a><a href="#apple">Apple</a><a href="#raum">Klassenraum</a><a href="#klassenarbeit">Klassenarbeit</a><a href="#sonderwege">Sonderwege</a><a href="#server">Server</a><a href="#takt">Takt</a><a href="#schutz">Schutz</a>
+  </div>
+</nav>
+
+<div class="arch">
+<!-- ===================== SCHULE ===================== -->
+<section class="band" id="schule" style="padding-top:0;margin-top:-24px">
+<div class="in" data-reveal>
+<figure>
+<div class="fig">
+<svg class="big" viewBox="0 0 1280 1200" role="img" aria-label="Architektur für eine ganze Schule in drei Ebenen: oben Apple und der Betreiber, in der Mitte das Schulnetz mit Serverraum, Netzwerk und MDM, unten Klassenräume, Gerätetypen, Verwaltung und zu Hause. Alle iPads in der Schule sind über das WLAN an den einen Schul-Server angebunden.">
+<defs>
+<marker id="sa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fk"/></marker>
+<marker id="sp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fp"/></marker>
+<marker id="sm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fm"/></marker>
+</defs>
+
+<!-- Ebenen -->
+<rect x="10" y="10" width="1260" height="285" rx="20" class="band2"/>
+<text x="30" y="36" class="h3">Außerhalb der Schule</text>
+<rect x="10" y="310" width="1260" height="335" rx="20" class="band2"/>
+<text x="30" y="336" class="h3">Schulnetz</text>
+<rect x="10" y="660" width="1260" height="530" rx="20" class="band2"/>
+<text x="30" y="1178" class="h3">Klassenräume, Verwaltung, zu Hause</text>
+
+<!-- Betreiber -->
+<rect x="30" y="50" width="420" height="225" rx="14" class="srv"/>
+<text x="50" y="80" class="h3">Betreiber ExamClass</text>
+<text x="50" y="100" class="sm m">einmal pro Schule bei der Einführung</text>
+<g class="sm">
+<rect x="50" y="125" width="7" height="7" class="lock"/><text x="66" y="132">Docker-Image des Servers</text>
+<rect x="50" y="153" width="7" height="7" class="lock"/><text x="66" y="160">setup.sh: TLS-Zertifikat und SHA-256-Fingerabdruck</text>
+<rect x="50" y="181" width="7" height="7" class="lock"/><text x="66" y="188">school-setup: Schule, Schul-Code, Lizenz</text>
+<rect x="50" y="209" width="7" height="7" class="lock"/><text x="66" y="216">Lizenz: Laufzeit und Plätze für Lehrkräfte/Schüler</text>
+<rect x="50" y="237" width="7" height="7" class="lock"/><text x="66" y="244">account-create: Schul-Admins (höchstens 2)</text>
+</g>
+<line x1="240" y1="277" x2="240" y2="346" class="sql" marker-end="url(#sm)"/>
+<text x="252" y="330" class="sm m">Image und Einrichtung</text>
+
+<!-- Apple -->
+<rect x="480" y="50" width="770" height="225" rx="14" class="srv"/>
+<text x="500" y="80" class="h3">Apple</text>
+<text x="500" y="100" class="sm m">Entwicklung, Verteilung, Berechtigungen</text>
+<rect x="500" y="114" width="165" height="60" rx="8" class="mod"/>
+<text x="512" y="138" class="b">Xcode</text><text x="512" y="158" class="sm m">Build, Signing, Archive</text>
+<rect x="690" y="114" width="175" height="60" rx="8" class="mod"/>
+<text x="702" y="138" class="b">App Store Connect</text><text x="702" y="158" class="sm m">Upload, App Review</text>
+<rect x="890" y="114" width="155" height="60" rx="8" class="mod"/>
+<text x="902" y="138" class="b">TestFlight</text><text x="902" y="158" class="sm m">Pilotphase (Beta)</text>
+<rect x="1070" y="114" width="160" height="60" rx="8" class="mod"/>
+<text x="1082" y="138" class="b">App Store</text><text x="1082" y="158" class="sm m">fertige Version</text>
+<line x1="666" y1="144" x2="687" y2="144" class="sql" marker-end="url(#sm)"/>
+<line x1="866" y1="144" x2="887" y2="144" class="sql" marker-end="url(#sm)"/>
+<line x1="1046" y1="144" x2="1067" y2="144" class="sql" marker-end="url(#sm)"/>
+<rect x="500" y="192" width="260" height="62" rx="8" class="mod"/>
+<text x="512" y="216" class="b">Apple Developer Program</text><text x="512" y="236" class="sm m">Team, Bundle-ID, Zertifikate, Profile</text>
+<rect x="780" y="192" width="200" height="62" rx="8" class="srvd"/>
+<text x="792" y="216" class="b">AAC-Entitlement</text><text x="792" y="236" class="sm tp">Prüfmodus, bei Apple beantragt</text>
+<rect x="1000" y="192" width="230" height="62" rx="8" class="srvd"/>
+<text x="1012" y="216" class="b">Apple School Manager</text><text x="1012" y="236" class="sm m">nur mit MDM (optional)</text>
+<line x1="1150" y1="175" x2="1150" y2="190" class="thin" marker-end="url(#sm)"/>
+<line x1="1110" y1="256" x2="1110" y2="346" class="thin" marker-end="url(#sm)"/>
+<text x="1122" y="330" class="sm m">Lizenzen zuweisen</text>
+
+<!-- Serverraum -->
+<rect x="30" y="350" width="610" height="280" rx="14" class="srv"/>
+<text x="50" y="380" class="h3">Serverraum</text>
+<text x="50" y="400" class="sm m">Docker-Host, feste IP oder DNS-Name, nur Port 8443 nach innen offen</text>
+<rect x="50" y="418" width="200" height="150" rx="10" class="modp"/>
+<text x="62" y="440" class="b">app <tspan class="m" font-weight="400">Vapor, SwiftNIO</tspan></text>
+<g class="sm">
+<text x="62" y="464">REST-API /api/v1</text>
+<text x="62" y="486">WebSocket-Hub (Live-Stand)</text>
+<text x="62" y="508">Jobs: Zeitende 1 s, Fristen 6 h</text>
+<text x="62" y="530">Rechte- und Lizenzprüfung</text>
+<text x="62" y="552" class="m">RAM: Live, Mitschau-Bilder</text>
+</g>
+<rect x="270" y="418" width="170" height="150" rx="10" class="ctr"/>
+<text x="282" y="440" class="b">db <tspan class="m" font-weight="400">PostgreSQL 17</tspan></text>
+<g class="sm">
+<text x="282" y="464">21 Tabellen</text>
+<text x="282" y="486">Volume db-data</text>
+<text x="282" y="508">nur internes Netz</text>
+<text x="282" y="530">Hashes statt Passwörter</text>
+</g>
+<rect x="460" y="418" width="160" height="150" rx="10" class="ctr"/>
+<text x="472" y="440" class="b">backup</text>
+<g class="sm">
+<text x="472" y="464">pg_dump täglich 02:00</text>
+<text x="472" y="486">mit openssl verschlüsselt</text>
+<text x="472" y="508">HMAC-geprüft</text>
+<text x="472" y="530">14 Tage aufbewahrt</text>
+</g>
+<line x1="252" y1="493" x2="267" y2="493" class="sql" marker-end="url(#sm)"/>
+<line x1="442" y1="493" x2="457" y2="493" class="sql" marker-end="url(#sm)"/>
+<line x1="540" y1="569" x2="540" y2="580" class="sql" marker-end="url(#sm)"/>
+<rect x="460" y="583" width="160" height="32" rx="16" class="pill"/>
+<text x="540" y="604" text-anchor="middle" class="sm">NAS der Schul-IT</text>
+<text x="270" y="604" class="sm m">backup.key getrennt aufbewahren</text>
+
+<!-- Netzwerk -->
+<rect x="670" y="350" width="270" height="280" rx="14" class="srv"/>
+<text x="690" y="380" class="h3">Netzwerk</text>
+<g class="sm">
+<rect x="690" y="407" width="7" height="7" class="lock"/><text x="706" y="414">WLAN für alle iPads</text>
+<rect x="690" y="435" width="7" height="7" class="lock"/><text x="706" y="442">Server mit fester Adresse</text>
+<rect x="690" y="463" width="7" height="7" class="lock"/><text x="706" y="470">Port 8443 intern erreichbar</text>
+<rect x="690" y="491" width="7" height="7" class="lock"/><text x="706" y="498">keine Client-Isolation zum Server</text>
+<rect x="690" y="519" width="7" height="7" class="lock"/><text x="706" y="526">Server braucht kein Internet</text>
+<rect x="690" y="547" width="7" height="7" class="lock"/><text x="706" y="554">Bonjour im Raum erlaubt</text>
+</g>
+<text x="690" y="600" class="sm m">Mit der Schul-IT abzustimmen</text>
+
+<!-- MDM -->
+<rect x="970" y="350" width="280" height="280" rx="14" class="srvd"/>
+<text x="990" y="380" class="h3">MDM der Schule <tspan class="tp" font-weight="400">optional</tspan></text>
+<text x="990" y="400" class="sm m">nur für Schul-iPads, z. B. Jamf, Mosyle</text>
+<g class="sm">
+<rect x="990" y="427" width="7" height="7" class="lock"/><text x="1006" y="434">installiert die App auf Schul-iPads</text>
+<rect x="990" y="455" width="7" height="7" class="lock"/><text x="1006" y="462">Managed App Configuration:</text>
+<text x="1006" y="482" class="m">serverURL, certificateSHA256</text>
+<rect x="990" y="503" width="7" height="7" class="lock"/><text x="1006" y="510">erlaubt Einzel-App-Modus (ASAM)</text>
+<rect x="990" y="531" width="7" height="7" class="lock"/><text x="1006" y="538">gibt lokales Netzwerk frei</text>
+</g>
+<path d="M1110 632 V652 H1262 V950 H1256" class="dist" marker-end="url(#sp)"/>
+<text x="1100" y="668" text-anchor="end" class="sm tp">App und Konfiguration</text>
+
+<!-- Netz-Trunk -->
+<path d="M150 570 V690 H690" class="bus"/>
+<path d="M245 690 V716" class="bus"/><path d="M470 690 V1043" class="bus"/><path d="M690 690 V716" class="bus"/>
+<text x="706" y="694" class="b sm">WLAN: HTTPS und WebSocket (WSS), Port 8443</text>
+<text x="706" y="712" class="sm m">TLS 1.2+, Certificate Pinning auf jedem iPad</text>
+
+<!-- Raum 1 -->
+<rect x="30" y="720" width="430" height="300" rx="14" class="srv"/>
+<text x="50" y="748" class="h3">Raum 112: Klassenarbeit 9b</text>
+<rect x="50" y="770" width="100" height="140" rx="14" class="bez"/><rect x="57" y="777" width="86" height="126" rx="7" class="scr"/>
+<text x="100" y="845" text-anchor="middle" class="sm b">Lehrkraft</text>
+<g id="grid1"></g>
+<text x="50" y="972" class="sm">26 Schüler-iPads im Prüfungsraum</text>
+<text x="50" y="994" class="sm m">Live-Stand per WebSocket, Schrift per HTTPS</text>
+
+<!-- Raum 2 -->
+<rect x="480" y="720" width="420" height="300" rx="14" class="srv"/>
+<text x="500" y="748" class="h3">Raum 204: Unterricht 7a</text>
+<rect x="500" y="770" width="100" height="140" rx="14" class="bez"/><rect x="507" y="777" width="86" height="126" rx="7" class="scr"/>
+<text x="550" y="845" text-anchor="middle" class="sm b">Lehrkraft</text>
+<line x1="604" y1="840" x2="644" y2="840" class="near" marker-end="url(#sa)"/>
+<g id="grid2"></g>
+<text x="500" y="972" class="sm">Arbeitsblatt per Nahverbindung (Multipeer)</text>
+<text x="500" y="994" class="sm m">Mitschauen in die Mappe nur mit Erlaubnis</text>
+
+<!-- Gerätetypen -->
+<rect x="920" y="720" width="330" height="140" rx="14" class="srv"/>
+<rect x="940" y="745" width="50" height="68" rx="8" class="bez"/><rect x="944" y="749" width="42" height="60" rx="4" class="scr"/>
+<text x="965" y="783" text-anchor="middle" class="sm b tp">QR</text>
+<text x="1006" y="750" class="b">Privat-iPad <tspan class="tp" font-weight="400">Standard</tspan></text>
+<g class="sm">
+<text x="1006" y="774">App aus App Store / TestFlight</text>
+<text x="1006" y="796">Server per QR-Code einrichten</text>
+<text x="1006" y="818">Sperre: Apple-Prüfmodus (AAC),</text>
+<text x="1006" y="838" class="m">bis dahin Geführter Zugriff</text>
+</g>
+<rect x="920" y="880" width="330" height="140" rx="14" class="srvd"/>
+<rect x="940" y="905" width="50" height="68" rx="8" class="bez"/><rect x="944" y="909" width="42" height="60" rx="4" class="scr"/>
+<text x="965" y="943" text-anchor="middle" class="sm b tp">MDM</text>
+<text x="1006" y="910" class="b">Schul-iPad <tspan class="tp" font-weight="400">optional</tspan></text>
+<g class="sm">
+<text x="1006" y="934">App und Konfiguration per MDM</text>
+<text x="1006" y="956">kein QR-Code nötig</text>
+<text x="1006" y="978">Sperre: Einzel-App-Modus (ASAM)</text>
+<text x="1006" y="998" class="m">oder Apple-Prüfmodus</text>
+</g>
+
+<!-- Verwaltung -->
+<rect x="30" y="1045" width="590" height="115" rx="14" class="srv"/>
+<rect x="50" y="1065" width="58" height="78" rx="9" class="bez"/><rect x="55" y="1070" width="48" height="68" rx="5" class="scr"/>
+<text x="79" y="1109" text-anchor="middle" class="sm b">Admin</text>
+<text x="128" y="1072" class="h3">Verwaltung: Schul-Admin</text>
+<g class="sm">
+<text x="128" y="1096">Lehrkräfte und Schüler anlegen, ganze Klassen importieren</text>
+<text x="128" y="1118">Zugangskarten drucken (AirPrint), Passwörter zurücksetzen</text>
+<text x="128" y="1140" class="m">sieht Lizenz, Löschfristen und Sicherung, keine Arbeiten</text>
+</g>
+
+<!-- Zu Hause -->
+<rect x="650" y="1045" width="600" height="115" rx="14" class="srvd"/>
+<text x="670" y="1072" class="h3">Zu Hause, ohne Schul-WLAN</text>
+<g class="sm">
+<text x="670" y="1096">Mappe und Hefte voll nutzbar, alles liegt auf dem iPad</text>
+<text x="670" y="1118">Korrekturen warten in der Outbox bis zum nächsten Abgleich</text>
+<text x="670" y="1140" class="m">Lizenz-Ende wird auf dem iPad geprüft, auch offline</text>
+</g>
+</svg>
+</div>
+<p class="scrollhint">Die Zeichnung lässt sich seitlich verschieben.</p>
+<figcaption>Die ganze Schule auf einen Blick. Raumnummern und Klassen sind nur Beispiele. Für den Betrieb in der Schule braucht ExamClass kein Internet. Das Internet spielt nur bei Apple eine Rolle: beim Installieren der App.</figcaption>
+</figure>
+</div>
+</section>
+
+<!-- ===================== ROLLEN ===================== -->
+<section class="band zoneband" id="rollen">
+<div class="in" data-reveal>
+<h2>Wer legt was an</h2>
+<p>Die Konten bauen aufeinander auf. Jede Rolle sieht nur ihren eigenen Bereich.</p>
+<div class="roles">
+<div><b>Betreiber</b><i>wir, außerhalb der Schule</i><span>Richtet den Server ein, legt die Schule mit Schul-Code und Lizenz an und erstellt die Konten der Schul-Admins.</span></div>
+<div><b>Schul-Admin</b><i>höchstens 2 pro Schule</i><span>Legt Lehrkräfte und Schüler an, druckt Zugangskarten, stellt Löschfristen ein. Klassen und Arbeiten sieht der Admin nicht.</span></div>
+<div><b>Lehrkraft</b><i>so viele, wie die Lizenz erlaubt</i><span>Erstellt Klassen (der Server vergibt Code und Passwort), legt Schüler direkt in der eigenen Klasse an, schreibt Arbeiten und korrigiert.</span></div>
+<div><b>Schüler</b><i>so viele, wie die Lizenz erlaubt</i><span>Meldet sich mit dem Start-Passwort an, setzt ein eigenes (mindestens 12 Zeichen), tritt Klassen bei, schreibt und bekommt Rückgaben in die Mappe.</span></div>
+</div>
+</div>
+</section>
+
+<!-- ===================== EINFÜHRUNG ===================== -->
+<section class="band" id="einfuehrung">
+<div class="in" data-reveal>
+<h2>Einführung an einer Schule</h2>
+<p>In dieser Reihenfolge kommt ExamClass an eine neue Schule.</p>
+<ol class="steps">
+<li><b>App bei Apple</b><span>In Xcode signieren und archivieren, in App Store Connect hochladen. Den Pilot über TestFlight fahren, danach in den App Store. Apple School Manager kommt nur dazu, wenn eine Schule MDM nutzt.</span></li>
+<li><b>Entitlement beantragen</b><span>Den Apple-Prüfmodus (Automatic Assessment Configuration) gibt Apple für jede App einzeln frei. ExamClass hat ihn beantragt, der Code dafür ist fertig.</span></li>
+<li><b>Serverraum</b><span>Die Schul-IT stellt einen Rechner mit Docker bereit, gibt ihm eine feste Adresse, öffnet Port 8443 im Schulnetz und richtet ein Backup-Ziel ein.</span></li>
+<li><b>Server einrichten</b><span>Der Betreiber erzeugt das Zertifikat (setup.sh), legt Schule und Lizenz an (school-setup) und erstellt die Schul-Admins (account-create). Den backup.key bewahrt die Schule getrennt auf.</span></li>
+<li><b>MDM (optional)</b><span>Nur wenn die Schule eigene iPads per MDM verwaltet: App aus Apple School Manager zuweisen, serverURL und certificateSHA256 als Managed App Configuration mitgeben, Einzel-App-Modus erlauben.</span></li>
+<li><b>Konten</b><span>Der Schul-Admin legt die Lehrkräfte an und gibt die Zugangskarten aus. Den QR-Code für die Privat-iPads kann man drucken und aushängen.</span></li>
+<li><b>Klassen</b><span>Die Lehrkräfte legen ihre Klassen an und nehmen die Schüler auf. Danach kommt ein Probelauf mit einer Klasse.</span></li>
+<li><b>Schüler-iPads</b><span>Der Normalfall ist das eigene iPad: App installieren, QR-Code scannen, Schul-Code eingeben, anmelden, eigenes Passwort setzen, Klasse beitreten.</span></li>
+</ol>
+</div>
+</section>
+
+<!-- ===================== APPLE ===================== -->
+<section class="band zoneband" id="apple">
+<div class="in" data-reveal>
+<h2>Die Apple-Seite</h2>
+<div class="cols">
+<div>
+<h3>Entwicklung und Verteilung</h3>
+<ul>
+<li><b>Apple Developer Program:</b> ExamClass wird über ein eigenes Entwickler-Team signiert. <span class="tag ok">steht</span></li>
+<li><b>Xcode:</b> nur iPad, ab iPadOS 17, nur Frameworks von Apple, keine fremden Bibliotheken. <span class="tag ok">steht</span></li>
+<li><b>App Store Connect und TestFlight:</b> So kommt die App auf die privaten iPads der Schüler. Die Pilotphase läuft über TestFlight.</li>
+<li><b>App Review:</b> Für die Prüfung durch Apple gibt es einen eigenen Demo-Server mit Testkonto. Daten einer Schule werden dafür nicht genutzt.</li>
+<li><b>Apple School Manager:</b> nur für Schulen mit MDM. Die Schule holt die App über „Apps und Bücher“, das MDM verteilt sie. <span class="tag op">optional</span></li>
+<li><b>Prüfmodus (AAC):</b> die wichtigste Berechtigung für Privat-iPads, weil er dort die eigentliche Sperre ist. Der Code ist fertig, die Freigabe ist bei Apple beantragt. <span class="tag op">beantragt</span></li>
+</ul>
+</div>
+<div>
+<h3>Frameworks in der App</h3>
+<ul>
+<li><b>SwiftUI, Observation:</b> die ganze Oberfläche</li>
+<li><b>PencilKit:</b> Schreiben mit dem Apple Pencil</li>
+<li><b>PDFKit, VisionKit:</b> Aufgabenblätter, Dokumentenscanner, QR-Scanner</li>
+<li><b>URLSession:</b> REST und WebSocket, Certificate Pinning im Delegate</li>
+<li><b>Security:</b> Sitzungsschlüssel im Keychain, nur auf diesem Gerät</li>
+<li><b>CryptoKit:</b> ChaChaPoly und Curve25519 für ausgeteilte Arbeitsblätter</li>
+<li><b>MultipeerConnectivity:</b> Nahverbindung im Klassenraum</li>
+<li><b>AutomaticAssessmentConfiguration:</b> Apple-Prüfmodus</li>
+<li><b>UIAccessibility:</b> Geführter Zugriff als Sperre</li>
+<li><b>UserNotifications, CoreImage:</b> Hinweis 10 Minuten vor Ende, QR-Code erzeugen</li>
+</ul>
+<p class="k">Berechtigungen in der Info.plist</p>
+<p style="font-size:15.5px">NSLocalNetworkUsageDescription und NSBonjourServices (<span style="white-space:nowrap">_ec-blatt._tcp</span>, <span style="white-space:nowrap">_ec-blatt._udp</span>) für die Nahverbindung, NSCameraUsageDescription für Scanner und QR-Code.</p>
+<p class="k">Server</p>
+<p style="font-size:15.5px">Swift mit Vapor, Fluent und SwiftNIO SSL, PostgreSQL 17, alles in Docker Compose.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===================== RAUM ===================== -->
+<section class="band" id="raum">
+<div class="in" data-reveal>
+<h2>Ein Klassenraum im Detail</h2>
+<p>Das gleiche Bild für einen einzelnen Raum, mit dem Server von innen und den drei Arten von Verbindungen.</p>
+<figure>
+<div class="fig">
+<svg class="big" viewBox="0 0 1280 830" role="img" aria-label="Ein Klassenraum: Lehrer-iPad links, Schul-Server mit drei Containern in der Mitte, 26 Schüler-iPads rechts. Alle iPads sprechen per HTTPS-Anfrage und Live-Verbindung mit dem Server; Arbeitsblätter gehen per Nahverbindung direkt vom Lehrer- zu den Schüler-iPads.">
+<defs>
+<marker id="mp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fp"/></marker>
+<marker id="mc" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fc"/></marker>
+<marker id="mk" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fk"/></marker>
+<marker id="mm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fm"/></marker>
+<g id="lk"><rect x="-6.5" y="-2" width="13" height="10" rx="2" class="lock"/><path d="M-4 -2v-3a4 4 0 0 1 8 0v3" class="lockb"/></g>
+</defs>
+
+<!-- Schul-WLAN -->
+<rect x="10" y="70" width="1260" height="750" rx="26" class="zone"/>
+<text x="34" y="800" class="h3">Schul-WLAN</text>
+<text x="128" y="800" class="m">· ein Netz für alle Geräte · kein Internet nötig</text>
+
+<!-- Nahverbindung -->
+<path d="M150 166 C150 92 1124 92 1124 136" class="near" marker-end="url(#mk)"/>
+<text x="640" y="88" text-anchor="middle" class="b">Nahverbindung iPad → iPad</text>
+<text x="640" y="125" text-anchor="middle" class="m">WLAN/Bluetooth direkt · Arbeitsblatt austeilen – ohne Server</text>
+
+<!-- LEHRER-iPad -->
+<rect x="30" y="170" width="250" height="300" rx="24" class="bez"/>
+<rect x="42" y="182" width="226" height="276" rx="12" class="scr"/>
+<text x="58" y="216" class="h">Lehrer-iPad</text>
+<g class="sm">
+<circle cx="62" cy="246" r="3" class="dot"/><text x="72" y="250">Klassen &amp; Arbeiten anlegen</text>
+<circle cx="62" cy="276" r="3" class="dot"/><text x="72" y="280">Aufgabenblatt hochladen</text>
+<circle cx="62" cy="306" r="3" class="dot"/><text x="72" y="310">Start · Ende · Reinlassen</text>
+<circle cx="62" cy="336" r="3" class="dot"/><text x="72" y="340">Live-Liste &amp; Meldungen</text>
+<circle cx="62" cy="366" r="3" class="dot"/><text x="72" y="370">Kacheln: Seiten ansehen</text>
+<circle cx="62" cy="396" r="3" class="dot"/><text x="72" y="400">Korrigieren &amp; zurückgeben</text>
+<circle cx="62" cy="426" r="3" class="dot"/><text x="72" y="430">Blätter austeilen</text>
+</g>
+<text x="30" y="502" class="h3">Gespeichert auf dem iPad</text>
+<text x="30" y="526" class="sm m">Anmeldung im Schlüsselbund</text>
+<text x="30" y="548" class="sm m">Korrekturen, bis der Server sie hat</text>
+<text x="30" y="570" class="sm m">Klassen-Schlüssel zum Austeilen</text>
+
+<!-- ADMIN-iPad -->
+<rect x="30" y="610" width="250" height="118" rx="20" class="bez"/>
+<rect x="40" y="620" width="230" height="98" rx="10" class="scr"/>
+<text x="56" y="650" class="h3">Admin-iPad</text>
+<text x="56" y="674" class="sm">Konten · Zugangskarten</text>
+<text x="56" y="696" class="sm">Lizenz · Fristen · Sicherung</text>
+<polyline points="285,668 380,668 380,452 456,452" class="rest" marker-end="url(#mp)" marker-start="url(#mp)"/>
+<text x="372" y="598" text-anchor="end" class="sm tp">HTTPS · Verwaltung</text>
+
+<!-- SERVER -->
+<rect x="420" y="150" width="440" height="640" rx="18" class="srv"/>
+<text x="440" y="184" class="h">Schul-Server</text>
+<text x="440" y="207" class="sm m">Docker · läuft auf einem Rechner der Schule</text>
+
+<!-- app -->
+<rect x="445" y="225" width="390" height="255" rx="12" class="ctr"/>
+<text x="460" y="250" class="h3">Container „app“ – Vapor (Swift)</text>
+<text x="820" y="250" text-anchor="end" class="sm tp b">HTTPS :8443</text>
+<rect x="460" y="262" width="360" height="44" rx="8" class="modp"/>
+<text x="474" y="280" class="b">REST-API <tspan class="m" font-weight="400">/api/v1</tspan></text>
+<text x="474" y="298" class="sm m">Anfrage → Antwort, dann ist die Leitung frei</text>
+<rect x="460" y="316" width="360" height="44" rx="8" class="modc"/>
+<text x="474" y="334" class="b">Live-Hub <tspan class="m" font-weight="400">WebSocket</tspan></text>
+<text x="474" y="352" class="sm m">bleibt offen · Server schickt neuen Stand sofort</text>
+<rect x="460" y="372" width="175" height="42" rx="8" class="mod"/>
+<text x="472" y="389" class="b sm">Uhr</text><text x="472" y="406" class="sm m">Zeit um? jede Sekunde</text>
+<rect x="645" y="372" width="175" height="42" rx="8" class="mod"/>
+<text x="657" y="389" class="b sm">Aufräumen</text><text x="657" y="406" class="sm m">Löschfristen · alle 6 Std.</text>
+<rect x="460" y="424" width="175" height="42" rx="8" class="mod"/>
+<text x="472" y="441" class="b sm">Mitschauen</text><text x="472" y="458" class="sm m">Bilder nur im RAM</text>
+<rect x="645" y="424" width="175" height="42" rx="8" class="mod"/>
+<text x="657" y="441" class="b sm">Schutz</text><text x="657" y="458" class="sm m">Hash · Versuche begrenzt</text>
+
+<!-- app -> db -->
+<line x1="640" y1="482" x2="640" y2="508" class="sql" marker-end="url(#mm)" marker-start="url(#mm)"/>
+<text x="652" y="499" class="sm m">SQL · nur internes Netz</text>
+
+<!-- db -->
+<rect x="445" y="512" width="390" height="156" rx="12" class="ctr"/>
+<text x="460" y="538" class="h3">Container „db“ – PostgreSQL 17</text>
+<text x="820" y="538" text-anchor="end" class="sm m">dauerhaft</text>
+<g class="sm">
+<rect x="462" y="559" width="7" height="7" class="lock"/><text x="476" y="567">Schule · Konten</text>
+<rect x="462" y="587" width="7" height="7" class="lock"/><text x="476" y="595">Klassen · Mitglieder</text>
+<rect x="462" y="615" width="7" height="7" class="lock"/><text x="476" y="623">Klassenarbeiten · Blätter</text>
+<rect x="647" y="559" width="7" height="7" class="lock"/><text x="661" y="567">Schrift der Schüler</text>
+<rect x="647" y="587" width="7" height="7" class="lock"/><text x="661" y="595">Spickschutz-Protokoll</text>
+<rect x="647" y="615" width="7" height="7" class="lock"/><text x="661" y="623">Korrektur · Noten</text>
+</g>
+<text x="460" y="652" class="sm m">von außen nicht erreichbar</text>
+
+<!-- db -> backup -->
+<line x1="640" y1="670" x2="640" y2="694" class="sql" marker-end="url(#mm)"/>
+<text x="652" y="687" class="sm m">Kopie</text>
+
+<!-- backup -->
+<rect x="445" y="698" width="390" height="74" rx="12" class="ctr"/>
+<text x="460" y="724" class="h3">Container „backup“ – Sicherung</text>
+<text x="460" y="748" class="sm m">jede Nacht 02:00 · verschlüsselt · 14 Tage</text>
+
+<!-- Lehrer <-> Server -->
+<line x1="286" y1="284" x2="456" y2="284" class="rest" marker-end="url(#mp)" marker-start="url(#mp)"/>
+<text x="350" y="274" text-anchor="middle" class="b tp">HTTPS-Anfrage</text>
+<text x="350" y="302" text-anchor="middle" class="sm m">z. B. „Start“</text>
+<line x1="288" y1="338" x2="454" y2="338" class="live" marker-end="url(#mc)" marker-start="url(#mc)"/>
+<text x="350" y="328" text-anchor="middle" class="b tc">Live-Verbindung</text>
+<text x="350" y="358" text-anchor="middle" class="sm m">WebSocket</text>
+
+<!-- Server <-> Schüler -->
+<line x1="824" y1="284" x2="984" y2="284" class="rest" marker-end="url(#mp)" marker-start="url(#mp)"/>
+<text x="925" y="274" text-anchor="middle" class="b tp">HTTPS-Anfrage</text>
+<text x="925" y="302" text-anchor="middle" class="sm m">z. B. Seite senden</text>
+<line x1="826" y1="338" x2="982" y2="338" class="live" marker-end="url(#mc)" marker-start="url(#mc)"/>
+<text x="925" y="328" text-anchor="middle" class="b tc">Live-Verbindung</text>
+<text x="925" y="358" text-anchor="middle" class="sm m">Ping alle 5 s</text>
+
+<!-- Schlösser an der Server-Wand -->
+<use href="#lk" x="440" y="280"/><use href="#lk" x="440" y="334"/><use href="#lk" x="432" y="448"/>
+<use href="#lk" x="840" y="280"/><use href="#lk" x="840" y="334"/>
+
+<!-- SCHÜLER-iPads -->
+<rect x="1018" y="142" width="240" height="290" rx="24" class="bez2" opacity=".55"/>
+<rect x="1004" y="156" width="240" height="290" rx="24" class="bez2"/>
+<rect x="990" y="170" width="240" height="290" rx="24" class="bez"/>
+<rect x="1002" y="182" width="216" height="266" rx="12" class="scr"/>
+<text x="1018" y="216" class="h">Schüler-iPad</text>
+<text x="1204" y="216" text-anchor="end" class="h tp">× 26</text>
+<g class="sm">
+<circle cx="1022" cy="246" r="3" class="dot"/><text x="1032" y="250">Warteraum, dann Schreiben</text>
+<circle cx="1022" cy="276" r="3" class="dot"/><text x="1032" y="280">Schrift aufs Aufgabenblatt</text>
+<circle cx="1022" cy="306" r="3" class="dot"/><text x="1032" y="310">Spickschutz meldet</text>
+<circle cx="1022" cy="336" r="3" class="dot"/><text x="1032" y="340">Abgeben</text>
+<circle cx="1022" cy="366" r="3" class="dot"/><text x="1032" y="370">Mappe: Hefte &amp; Rückgaben</text>
+<circle cx="1022" cy="396" r="3" class="dot"/><text x="1032" y="400">Berichtigung abgeben</text>
+<circle cx="1022" cy="426" r="3" class="dot"/><text x="1032" y="430">Blätter empfangen</text>
+</g>
+<text x="990" y="502" class="h3">Gespeichert auf dem iPad</text>
+<text x="990" y="526" class="sm m">Schrift – verschlüsselt, bis der</text>
+<text x="990" y="546" class="sm m">Server jede Seite bestätigt hat</text>
+<text x="990" y="570" class="sm m">Spickschutz-Meldungen (Warteschlange)</text>
+<text x="990" y="592" class="sm m">Mappe – gehört dem Schüler</text>
+<text x="990" y="614" class="sm m">Klassen-Schlüssel</text>
+<text x="990" y="652" class="h3">Sperre ab dem Warteraum</text>
+<text x="990" y="676" class="sm m">Geführter Zugriff oder Schul-MDM</text>
+<text x="990" y="698" class="sm m">ohne Sperre: Arbeit verdeckt</text>
+<text x="990" y="720" class="sm m">später: Apple-Prüfmodus</text>
+</svg>
+</div>
+<p class="scrollhint">Die Zeichnung lässt sich seitlich verschieben.</p>
+<div class="legend">
+<span><svg width="46" height="14" aria-hidden="true"><line x1="2" y1="7" x2="44" y2="7" class="rest"/></svg>HTTPS-Anfrage (REST): Das iPad fragt, der Server antwortet.</span>
+<span><svg width="46" height="14" aria-hidden="true"><line x1="2" y1="7" x2="44" y2="7" class="live"/></svg>WebSocket: bleibt offen, der Server meldet sich von selbst.</span>
+<span><svg width="46" height="14" aria-hidden="true"><line x1="2" y1="7" x2="44" y2="7" class="near"/></svg>Nahverbindung: direkt von iPad zu iPad, ohne Server.</span>
+<span><svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><use href="#lk"/></svg>Certificate Pinning: Das iPad akzeptiert nur das Zertifikat mit dem Fingerabdruck aus dem QR-Code bzw. aus dem MDM.</span>
+</div>
+<p class="scrollhint">Die Zeichnung lässt sich seitlich verschieben.</p>
+<figcaption>Die iPads reden nicht direkt miteinander. Alles läuft über den Schul-Server. Die einzige Ausnahme ist das Austeilen von Arbeitsblättern.</figcaption>
+</figure>
+</div>
+</section>
+
+<!-- ===================== KLASSENARBEIT ===================== -->
+<section class="band zoneband" id="klassenarbeit">
+<div class="in" data-reveal>
+<h2>Ablauf einer Klassenarbeit</h2>
+<p>Die Zeit läuft von oben nach unten. Blaue Pfeile sind HTTPS-Anfragen, rote Pfeile kommen über den WebSocket.</p>
+<figure>
+<div class="fig">
+<svg class="flow" id="flow" viewBox="0 0 1060 1600" role="img" aria-label="Ablauf einer Klassenarbeit zwischen Lehrer-iPad, Schul-Server und Schüler-iPads, von der Vorbereitung bis zum Aufräumen.">
+<defs>
+<marker id="fp2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fp"/></marker>
+<marker id="fc2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10z" class="fc"/></marker>
+</defs>
+<g id="flowg"></g>
+</svg>
+</div>
+<p class="scrollhint">Die Zeichnung lässt sich seitlich verschieben.</p>
+<figcaption>Die Schrift wird zuerst auf dem Schüler-iPad gespeichert. Fällt das WLAN aus, bleibt sie dort verschlüsselt liegen und geht raus, sobald die Verbindung wieder da ist.</figcaption>
+</figure>
+</div>
+</section>
+
+<!-- ===================== SONDERWEGE ===================== -->
+<section class="band" id="sonderwege">
+<div class="in" data-reveal>
+<h2>Drei Sonderwege</h2>
+<div class="three">
+<figure>
+<h3>Arbeitsblatt austeilen</h3>
+<svg viewBox="0 0 420 230" role="img" aria-label="Lehrer-iPad schickt das Arbeitsblatt per Nahverbindung direkt an die Schüler-iPads; der Server liefert vorher nur einmal den Klassen-Schlüssel.">
+<defs><marker id="k3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fk"/></marker>
+<marker id="m3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fm"/></marker></defs>
+<rect x="150" y="8" width="120" height="38" rx="8" class="srvd"/>
+<text x="210" y="32" text-anchor="middle" class="sm m">Schul-Server</text>
+<path d="M170 46 L70 98" class="thin" marker-end="url(#m3)"/><path d="M250 46 L350 98" class="thin" marker-end="url(#m3)"/>
+<text x="210" y="70" text-anchor="middle" class="sm m">einmal vorher:</text>
+<text x="210" y="86" text-anchor="middle" class="sm m">Klassen-Schlüssel holen</text>
+<rect x="10" y="102" width="86" height="112" rx="13" class="bez"/><rect x="17" y="109" width="72" height="98" rx="6" class="scr"/>
+<text x="53" y="163" text-anchor="middle" class="sm b">Lehrer</text>
+<rect x="334" y="94" width="76" height="104" rx="12" class="bez2" opacity=".55"/>
+<rect x="327" y="98" width="80" height="108" rx="12" class="bez2"/>
+<rect x="320" y="102" width="86" height="112" rx="13" class="bez"/><rect x="327" y="109" width="72" height="98" rx="6" class="scr"/>
+<text x="363" y="163" text-anchor="middle" class="sm b">Klasse</text>
+<line x1="100" y1="158" x2="314" y2="158" class="near" marker-end="url(#k3)"/>
+<text x="207" y="146" text-anchor="middle" class="sm b">signiert + verschlüsselt</text>
+<text x="207" y="180" text-anchor="middle" class="sm m">WLAN/Bluetooth direkt</text>
+<text x="207" y="198" text-anchor="middle" class="sm m">je iPad eine Verbindung</text>
+</svg>
+<p>Das Blatt geht direkt in die Mappe der Schüler, ohne Umweg über den Server. Öffnen können es nur iPads aus der Klasse, signieren kann es nur die Lehrkraft. Den Klassen-Schlüssel holt sich jedes iPad vorher einmal im Schul-WLAN.</p>
+</figure>
+<figure>
+<h3>Im Unterricht mitschauen</h3>
+<svg viewBox="0 0 420 230" role="img" aria-label="Schüler-iPad schickt nach Erlaubnis alle 3 Sekunden ein Bild der offenen Seite an den Server; der Server hält es nur im Arbeitsspeicher; das Lehrer-iPad holt es alle 3 Sekunden ab.">
+<defs><marker id="p3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fp"/></marker></defs>
+<rect x="10" y="80" width="86" height="112" rx="13" class="bez"/><rect x="17" y="87" width="72" height="98" rx="6" class="scr"/>
+<text x="53" y="141" text-anchor="middle" class="sm b">Schüler</text>
+<rect x="8" y="22" width="112" height="34" rx="17" class="pillS"/>
+<text x="64" y="44" text-anchor="middle" class="sm b tp">„Erlauben?“</text>
+<line x1="53" y1="58" x2="53" y2="78" class="sql"/>
+<rect x="150" y="70" width="120" height="132" rx="10" class="srv"/>
+<text x="210" y="94" text-anchor="middle" class="sm b">Schul-Server</text>
+<rect x="160" y="108" width="100" height="80" rx="8" class="modc"/>
+<text x="210" y="132" text-anchor="middle" class="sm b">nur RAM</text>
+<text x="210" y="152" text-anchor="middle" class="sm m">1 Bild</text>
+<text x="210" y="170" text-anchor="middle" class="sm m">je Schüler</text>
+<rect x="324" y="80" width="86" height="112" rx="13" class="bez"/><rect x="331" y="87" width="72" height="98" rx="6" class="scr"/>
+<text x="367" y="141" text-anchor="middle" class="sm b">Lehrer</text>
+<line x1="100" y1="136" x2="146" y2="136" class="rest" marker-end="url(#p3)"/>
+<line x1="274" y1="136" x2="320" y2="136" class="rest" marker-end="url(#p3)"/>
+<text x="123" y="222" text-anchor="middle" class="sm tp">fragt alle 3 s</text>
+<text x="297" y="222" text-anchor="middle" class="sm tp">holt alle 3 s</text>
+</svg>
+<p>Das geht nur, wenn der Schüler auf „Erlauben“ tippt. Ein neues Bild wird nur geschickt, wenn sich die Seite geändert hat. In der Datenbank landet nichts. Ist die Mappe zu, meldet sich das iPad 15 Sekunden nicht oder startet der Server neu, ist das Bild weg.</p>
+</figure>
+<figure>
+<h3>Einrichten und anmelden</h3>
+<svg viewBox="0 0 420 230" role="img" aria-label="Vier Schritte: QR-Code scannen, Adresse und Fingerabdruck prüfen, Schul-Code eingeben, Name und Passwort eingeben; danach liegt eine Sitzung im Schlüsselbund.">
+<defs><marker id="q3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fk"/></marker></defs>
+<g transform="translate(14,16)">
+<rect width="64" height="64" fill="#fff" stroke="var(--line)"/>
+<g fill="#10131a">
+<rect x="6" y="6" width="18" height="18"/><rect x="40" y="6" width="18" height="18"/><rect x="6" y="40" width="18" height="18"/>
+<rect x="10" y="10" width="10" height="10" fill="#fff"/><rect x="44" y="10" width="10" height="10" fill="#fff"/><rect x="10" y="44" width="10" height="10" fill="#fff"/>
+<rect x="12" y="12" width="6" height="6"/><rect x="46" y="12" width="6" height="6"/><rect x="12" y="46" width="6" height="6"/>
+<rect x="28" y="8" width="4" height="4"/><rect x="30" y="18" width="4" height="4"/><rect x="28" y="30" width="6" height="4"/><rect x="40" y="30" width="4" height="6"/><rect x="48" y="34" width="6" height="4"/><rect x="30" y="42" width="4" height="8"/><rect x="40" y="44" width="8" height="4"/><rect x="50" y="48" width="4" height="8"/><rect x="38" y="52" width="6" height="4"/><rect x="8" y="30" width="6" height="4"/><rect x="18" y="32" width="4" height="4"/>
+</g></g>
+<g class="sm">
+<text x="98" y="34" class="b">QR-Code scannen</text>
+<text x="98" y="52" class="m">nur Adresse + Fingerabdruck</text>
+<text x="98" y="68" class="m">– keine Geheimnisse</text>
+<line x1="46" y1="86" x2="46" y2="104" class="sql" marker-end="url(#q3)"/>
+<circle cx="46" cy="122" r="12" class="pillS"/><text x="46" y="127" text-anchor="middle" class="b tp">✓</text>
+<text x="98" y="118" class="b">Server antwortet mit</text>
+<text x="98" y="135" class="m">dem richtigen Zertifikat</text>
+<line x1="46" y1="136" x2="46" y2="152" class="sql" marker-end="url(#q3)"/>
+<circle cx="46" cy="168" r="12" class="pillS"/>
+<text x="98" y="166" class="b">Schul-Code</text><text x="180" y="166" class="m">→ „Ist das deine Schule?“</text>
+<line x1="46" y1="182" x2="46" y2="198" class="sql" marker-end="url(#q3)"/>
+<circle cx="46" cy="212" r="12" class="pillS"/>
+<text x="98" y="210" class="b">Name + Passwort</text><text x="212" y="210" class="m">→ Sitzung im</text>
+<text x="98" y="226" class="m">Schlüsselbund (Passwort nie gespeichert)</text>
+</g>
+</svg>
+<p>Nach dem Scan spricht das iPad nur noch mit genau diesem Server. Wenn sich die Adresse des Servers ändert, muss jeder neu scannen. Deshalb braucht der Server eine feste Adresse. Das ist der normale Weg für Privat-iPads. Nur auf Schul-iPads mit MDM entfällt der Scan, weil das MDM die Daten mitbringt.</p>
+</figure>
+</div>
+</div>
+</section>
+
+<!-- ===================== SERVER ===================== -->
+<section class="band zoneband" id="server">
+<div class="in" data-reveal>
+<h2>Der Server im Detail</h2>
+<div class="cols">
+<div>
+<h3>Wo er läuft</h3>
+<ul>
+<li>Läuft auf einem Rechner der Schule im Serverraum, mit Docker</li>
+<li>Drei Container: app, db und backup, verbunden über ein internes Docker-Netz</li>
+<li>Von außen ist nur Port 8443 erreichbar, nur über HTTPS mit TLS 1.2 oder neuer</li>
+<li>Eine Schule, ein Server. Derselbe Code läuft an jeder Schule, alles Schulspezifische steht in der .env und in der Datenbank.</li>
+<li>Die Container starten nach einem Absturz neu, solange Docker läuft</li>
+<li>Internet braucht er nicht</li>
+</ul>
+</div>
+<div>
+<h3>Was er verarbeitet</h3>
+<ul>
+<li>Bei jeder Anfrage: Ist die Sitzung gültig, passt die Rolle, gilt die Lizenz noch?</li>
+<li>Den ganzen Ablauf der Klassenarbeit: Start, Zeit, Ende, Einlass, Nachteilsausgleich</li>
+<li>Den Live-Stand. Er geht sofort an alle, die gerade verbunden sind.</li>
+<li>Schrift, Protokolleinträge und Korrekturen. Jede Seite wird mit einer Prüfsumme bestätigt.</li>
+<li>Sperren nach „App verlassen“ und das Ende einer Arbeit, auch nach einem Neustart</li>
+<li>Löschfristen alle 6 Stunden, Sicherung jede Nacht</li>
+</ul>
+</div>
+<div>
+<h3>Was er speichert</h3>
+<p class="k">Dauerhaft in PostgreSQL</p>
+<p>Schule, Konten, Klassen, Klassenarbeiten mit Aufgabenblättern, die Schrift der Schüler, das Spickschutz-Protokoll, Korrekturen und Noten</p>
+<p class="k">Nur im Arbeitsspeicher</p>
+<p>Offene WebSocket-Verbindungen und die Bilder vom Mitschauen. Nach einem Neustart ist beides weg.</p>
+<p class="k">Gar nicht</p>
+<p>Passwörter, Schul-Code und Sitzungsschlüssel im Klartext (nur als bcrypt- bzw. SHA-256-Hash). Die Mappe der Schüler liegt nur auf ihrem iPad.</p>
+</div>
+</div>
+<p class="note"><b>Last:</b> Eine Klasse mit 26 Schülern ist für den Server wenig Arbeit. Vor dem Betrieb an einer ganzen Schule machen wir zusammen mit der Schul-IT einen Lasttest im Schulnetz.</p>
+</div>
+</section>
+
+<!-- ===================== TAKT ===================== -->
+<section class="band" id="takt">
+<div class="in" data-reveal>
+<h2>Der Takt</h2>
+<p>So oft reden die Geräte während einer Arbeit mit dem Server.</p>
+<div class="tempo">
+<div><b class="c">5 s</b><span>Ping auf dem WebSocket</span></div>
+<div><b class="c">12 s</b><span>ohne Antwort neu verbinden, nach 1, 2, 4 und dann alle 5 s</span></div>
+<div><b>≤ 10 s</b><span>bis eine geänderte Seite auf dem Server ist</span></div>
+<div><b class="c">3 s</b><span>„gesichert um …“ an die Lehrkraft, gesammelt</span></div>
+<div><b>5 s</b><span>Kacheln der Lehrkraft laden neue Seiten</span></div>
+<div><b>3 s</b><span>Mitschauen im Unterricht</span></div>
+<div><b>1 s</b><span>Server prüft, ob die Zeit um ist</span></div>
+<div><b>6 h</b><span>Löschfristen prüfen</span></div>
+<div><b>02:00</b><span>nächtliche Sicherung</span></div>
+</div>
+</div>
+</section>
+
+<!-- ===================== SCHUTZ ===================== -->
+<section class="band zoneband" id="schutz">
+<div class="in" data-reveal>
+<h2>Schutz in sechs Schichten</h2>
+<div class="layers">
+<div><b>Schulnetz</b><span>Der Server ist nur im Schulnetz erreichbar.</span></div>
+<div><b>TLS und Pinning</b><span>Das iPad redet nur mit dem Server, dessen Fingerabdruck es kennt.</span></div>
+<div><b>Anmeldung</b><span>Passwörter nur als bcrypt-Hash, Sitzung im Keychain. Nach 5 Fehlversuchen ist das Konto 15 Minuten gesperrt, danach länger.</span></div>
+<div><b>Rechte</b><span>Schüler sehen nur sich selbst, Lehrkräfte nur ihre Klassen, der Admin keine Arbeiten.</span></div>
+<div><b>Speicher</b><span>Die Datenbank hängt nur im internen Docker-Netz. Dateien auf dem iPad haben Data Protection „Complete“ und landen nie im Backup.</span></div>
+<div><b>Aufräumen</b><span>Daten werden nach Fristen gelöscht. Die Sicherung ist verschlüsselt.</span></div>
+</div>
+<p class="note"><b>Sperre auf Privat-iPads:</b> Ohne MDM ist der Apple-Prüfmodus (AAC) die eigentliche Sperre. Er hält das iPad in ExamClass fest, blockiert Mitteilungen und Screenshots und braucht kein MDM. Bis Apple ihn freigibt, sperrt ExamClass mit dem Geführten Zugriff von iPadOS. Ohne aktive Sperre bleibt die Arbeit verdeckt.</p>
+<p class="note"><b>Mit der Schul-IT klären:</b> Die iPads müssen den Server im WLAN erreichen. Client-Isolation darf das nicht verhindern, und der Server braucht eine feste Adresse. Für die Nahverbindung müssen Bonjour und Peer-to-Peer-WLAN im Raum funktionieren. Nutzt die Schule ein MDM, stimmen wir die Einstellungen gemeinsam ab.</p>
+</div>
+</section>
+
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>
+      <div class="brand"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0b2a4f"/><rect x="17" y="12" width="30" height="40" rx="5" fill="#fff"/><path d="M33 41l4 4 9-10" fill="none" stroke="#c1121f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>ExamClass</div>
+      <div>© <span id="jahr">2026</span> ExamClass · Stand der Technik-Seite: Dezember 2026</div>
+    </div>
+    <nav aria-label="Fußzeile">
+      <a href="index.html">Start</a>
+      <a href="technik.html">Technik</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/technik.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

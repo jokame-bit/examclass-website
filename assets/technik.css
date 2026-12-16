@@ -1,0 +1,98 @@
+/* Technik-Seite: Architektur-Übersicht, angepasst an das Design der Webseite */
+.arch{
+  --ink2:#10131a;--mute2:#596070;--line2:#d6d9e0;--zone:#f4f6f9;--card:#ffffff;
+  --pr:#0a4a8f;--cr:#c1121f;--prT:#e8f0fa;--crT:#fcebec;
+  --dev:#141a24;--dev2:#3a4050;--scr:#ffffff;
+}
+.arch .band{padding:clamp(64px,8vw,110px) 0}
+.arch .in{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left))}
+.arch h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:14px}
+.arch h3{font-size:19px;margin-bottom:8px}
+.arch p{max-width:70ch}
+.arch .zoneband{background:var(--zone)}
+.arch figure{margin:0}
+.arch .fig{overflow-x:auto;margin-top:26px;border-radius:24px;background:var(--card);padding:clamp(10px,2vw,24px);box-shadow:0 1px 2px rgba(11,22,38,.05),0 12px 40px -18px rgba(11,22,38,.16);-webkit-overflow-scrolling:touch}
+.arch .zoneband .fig{background:#fff}
+.arch .fig svg{display:block;width:100%;height:auto}
+.arch .big{min-width:1020px}
+.arch .flow{min-width:880px}
+.arch .scrollhint{display:none;font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:1060px){.arch .scrollhint{display:block}}
+.arch figcaption{margin-top:14px;color:var(--mute);font-size:15.5px;max-width:80ch}
+.arch .legend{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px;font-size:15px;color:var(--text)}
+.arch .legend span{display:inline-flex;align-items:center;gap:10px}
+.arch .legend svg{flex:none}
+.arch .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 44px;margin-top:24px}
+.arch .cols ul{margin:0;padding-left:18px}
+.arch .cols li{margin-bottom:8px;font-size:16px}
+.arch .k{font-size:13.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px}
+.arch .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px;margin-top:26px}
+.arch .three figure{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px}
+.arch .three svg{width:100%;height:auto;display:block;margin:12px 0 6px}
+.arch .three p{font-size:15.5px;margin-top:10px;color:var(--mute)}
+.arch .roles,.arch .layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:26px}
+.arch .layers{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.arch .roles div,.arch .layers div{padding:24px 22px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.arch .roles b,.arch .layers b{display:block;font-size:18px;color:var(--ink);margin-bottom:2px}
+.arch .roles i{display:block;font-style:normal;font-size:14px;color:var(--accent);margin-bottom:10px}
+.arch .roles span,.arch .layers span{font-size:15px;color:var(--mute)}
+.arch ol.steps{margin:26px 0 0;padding:0;list-style:none;counter-reset:s;display:grid}
+.arch ol.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,210px) minmax(0,1fr);gap:4px 18px;padding:18px 0;border-top:1px solid var(--line);align-items:baseline}
+.arch ol.steps li::before{content:counter(s);font-family:var(--display);font-size:26px;font-weight:700;color:var(--accent)}
+.arch ol.steps b{font-size:17px;color:var(--ink)}
+.arch ol.steps span{font-size:16px;color:var(--mute)}
+@media(max-width:640px){.arch ol.steps li{grid-template-columns:40px minmax(0,1fr)}.arch ol.steps span{grid-column:2}}
+.arch .tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:10px;margin-left:6px;vertical-align:2px;border:1px solid}
+.arch .tag.ok{color:var(--ok);border-color:var(--ok)}
+.arch .tag.op{color:var(--accent);border-color:var(--accent)}
+.arch .tempo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0;margin-top:24px;border-top:1px solid var(--line)}
+.arch .tempo div{padding:20px 18px 18px 0;border-bottom:1px solid var(--line)}
+.arch .tempo b{display:block;font-family:var(--display);font-size:38px;line-height:1.05;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+.arch .tempo b.c{color:var(--cr)}
+.arch .tempo span{font-size:15px;color:var(--mute)}
+.arch .note{margin-top:26px;padding:20px 22px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:16px;max-width:none}
+.arch .note b{color:var(--navy)}
+
+/* Unternavigation */
+.subnav{position:sticky;top:68px;z-index:40;background:rgba(255,255,255,.85);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.subnav .wrap::-webkit-scrollbar{display:none}
+.subnav a{flex:none;font-size:14.5px;font-weight:500;color:var(--text);padding:7px 14px;border-radius:999px;background:var(--soft);min-height:36px;display:inline-flex;align-items:center}
+.subnav a:hover{text-decoration:none;background:var(--accent-soft);color:var(--navy)}
+.subnav a.on{background:var(--navy);color:#fff}
+html.technik{scroll-padding-top:136px}
+
+/* SVG-Grundstile aus dem Architekturplan */
+.arch svg text{fill:var(--ink2);font-family:var(--sans);font-size:13px}
+.arch svg .h{font-size:19px;font-weight:650}
+.arch svg .h3{font-size:14.5px;font-weight:650}
+.arch svg .sm{font-size:12.5px}
+.arch svg .m{fill:var(--mute2)}
+.arch svg .tp{fill:var(--pr)}
+.arch svg .tc{fill:var(--cr)}
+.arch svg .tw{fill:#fff}
+.arch svg .b{font-weight:650}
+.arch .fp{fill:var(--pr)}.arch .fc{fill:var(--cr)}.arch .fk{fill:var(--ink2)}.arch .fm{fill:var(--mute2)}
+.arch .rest{stroke:var(--pr);stroke-width:2;fill:none}
+.arch .live{stroke:var(--cr);stroke-width:3.2;fill:none}
+.arch .near{stroke:var(--ink2);stroke-width:2.2;stroke-dasharray:8 6;fill:none}
+.arch .thin{stroke:var(--mute2);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.arch .sql{stroke:var(--mute2);stroke-width:1.6;fill:none}
+.arch .bus{stroke:var(--ink2);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.arch .dist{stroke:var(--pr);stroke-width:1.8;fill:none;stroke-dasharray:6 5}
+.arch .zone{fill:var(--zone)}
+.arch .srv{fill:var(--card);stroke:var(--ink2);stroke-width:1.6}
+.arch .srvd{fill:var(--card);stroke:var(--mute2);stroke-width:1.4;stroke-dasharray:5 4}
+.arch .ctr{fill:var(--zone);stroke:var(--line2);stroke-width:1.2}
+.arch .mod{fill:var(--card);stroke:var(--line2);stroke-width:1.2}
+.arch .modp{fill:var(--prT);stroke:var(--pr);stroke-width:1.4}
+.arch .modc{fill:var(--crT);stroke:var(--cr);stroke-width:1.4}
+.arch .bez{fill:var(--dev)}.arch .bez2{fill:var(--dev2)}.arch .scr{fill:var(--scr)}
+.arch .lane{stroke:var(--line2);stroke-width:1.5}
+.arch .sep{stroke:var(--line2);stroke-width:1}
+.arch .pill{fill:var(--zone);stroke:var(--line2)}
+.arch .pillS{fill:var(--prT);stroke:var(--pr)}
+.arch .dot{fill:var(--pr)}
+.arch .lock{fill:var(--pr)}
+.arch .lockb{fill:none;stroke:var(--pr);stroke-width:2}
+.arch .band2{fill:var(--zone)}
