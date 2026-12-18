@@ -137,10 +137,23 @@
     work: 12, proto: 3, keep: {}, ink: {}, dlg: null, pop: null
   };
   var T0 = Date.now();
-  var END_SECONDS = 11 * 3600 + 20 * 60; // Ende 11:20
-  var NOW0 = 10 * 3600 + 41 * 60 + 48; // 10:41:48 -> noch 38:12
+  // Echte Uhrzeit und echtes Datum: Die Klassenarbeit der Demo läuft immer "jetzt" (noch 38:12 beim Laden),
+  // alle anderen Daten der Geschichte liegen gleich weit davor oder danach wie im Original (16.12.2026, 10:41).
+  var D0 = new Date(T0);
+  var MON_S = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+  var MON_L = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  var WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  function dayOff(n) { return new Date(D0.getFullYear(), D0.getMonth(), D0.getDate() + n); }
+  function dS(n) { var d = dayOff(n); return d.getDate() + '. ' + MON_S[d.getMonth()] + ' ' + d.getFullYear(); }
+  function dL(n) { var d = dayOff(n); return d.getDate() + '. ' + MON_L[d.getMonth()] + ' ' + d.getFullYear(); }
+  function daysTo(y, mo, d) { return Math.max(0, Math.round((new Date(y, mo - 1, d) - dayOff(0)) / 864e5)); }
+  var NOW0 = D0.getHours() * 3600 + D0.getMinutes() * 60 + D0.getSeconds();
+  var END_SECONDS = NOW0 + 38 * 60 + 12; // noch 38:12 wie bisher
+  var START = END_SECONDS - 45 * 60;      // Beginn der 45-Minuten-Arbeit
   function nowSec() { return NOW0 + Math.floor((Date.now() - T0) / 1000); }
-  function hhmm(sec) { var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return h + ':' + (m < 10 ? '0' : '') + m; }
+  function hhmm(sec) { sec = ((sec % 86400) + 86400) % 86400; var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60; return h + ':' + (m < 10 ? '0' : '') + m; }
+  function sbDate() { var d = new Date(); return WD[d.getDay()] + ' ' + d.getDate() + '. ' + MON_S[d.getMonth()]; }
+  function hm2(sec) { var t = hhmm(sec); return t.length < 5 ? '0' + t : t; }
   function remaining() { return Math.max(0, END_SECONDS + S.extended * 60 - nowSec()); }
   function remText() { var r = remaining(), m = Math.floor(r / 60), s = r % 60; return 'noch ' + m + ':' + (s < 10 ? '0' : '') + s; }
 
@@ -307,8 +320,8 @@
     cap: '<b>Arbeiten.</b> Angekündigte und laufende Klassenarbeiten der Klasse. Darunter landen korrigierte Arbeiten, sobald die Lehrkraft sie zurückgibt.',
     render: function () {
       var run = S.phase === 'running';
-      var examRow = row('<span class="ico">' + I('doc') + '</span><div class="grow"><div class="t3 h">Mathematik</div><div class="s2">16. Dez. 2026, 10:35 · 45 Min.</div></div>' + (run ? bdg('Läuft', 'acc') : ''), { chev: true, go: run ? 's-exam' : 's-wait', act: run ? 'enterExam' : null });
-      var ret = row('<span class="ico">' + I('doc') + '</span><div class="grow"><div><span class="h">Mathematik</span> <span class="new">Neu</span></div><div class="callout s2">' + CLASSROOM + ' · 4. Nov. 2026</div></div><div style="text-align:right"><div class="t3 h">2</div><div class="cap s2">10 / 12</div></div>' + I('fwd', 'chev') +
+      var examRow = row('<span class="ico">' + I('doc') + '</span><div class="grow"><div class="t3 h">Mathematik</div><div class="s2">' + dS(0) + ', ' + hm2(START) + ' · 45 Min.</div></div>' + (run ? bdg('Läuft', 'acc') : ''), { chev: true, go: run ? 's-exam' : 's-wait', act: run ? 'enterExam' : null });
+      var ret = row('<span class="ico">' + I('doc') + '</span><div class="grow"><div><span class="h">Mathematik</span> <span class="new">Neu</span></div><div class="callout s2">' + CLASSROOM + ' · ' + dS(-42) + '</div></div><div style="text-align:right"><div class="t3 h">2</div><div class="cap s2">10 / 12</div></div>' + I('fwd', 'chev') +
         '<span class="bb" data-act="toast" data-arg="In Meine Arbeiten abgelegt">' + I('folderplus') + ' In Meine Arbeiten ablegen</span>', { go: 's-returned' });
       return nav({ back: true }) + '<div class="body"><div class="lt">Arbeiten</div>' +
         sec('Klassenarbeiten', [examRow]) +
@@ -334,7 +347,7 @@
           row('<span class="grn" style="display:flex;gap:10px;align-items:center">' + I('lock') + ' Apple-Prüfmodus</span>'),
           row('<span class="callout">Verlässt du ExamClass während der Arbeit (auch iPad sperren oder App schließen), wird deine Arbeit gesperrt, bis deine Lehrkraft dich wieder reinlässt.</span>')],
           'Ab dem Start zeigt ExamClass nur noch die Arbeit. Mit Uhrzeit protokolliert werden: Screenshots, Bildschirm-Aufnahme oder Spiegelung, geteilter Bildschirm, App verlassen, Sperre aus, Verbindungsabbrüche und die Abgabe. Nur deine Lehrkraft sieht das Protokoll. Auf Screenshots ist die Arbeit schwarz.') +
-        sec('Klassenarbeit', [lc('Fach', 'Mathematik'), lc('Klasse', CLASSROOM), lc('Termin', 'Mittwoch, 16. Dezember 2026 um 10:35'), lc('Dauer', '45 Minuten')]) +
+        sec('Klassenarbeit', [lc('Fach', 'Mathematik'), lc('Klasse', CLASSROOM), lc('Termin', WD[D0.getDay()] + ', ' + dL(0) + ' um ' + hm2(START)), lc('Dauer', '45 Minuten')]) +
         sec('Erlaubtes Material', [lc('Stifte', 'Füller, Bleistift'), lc('Farben', 'Blau, Schwarz'), lc('Radierer', 'Nur für Bleistift'), lc('Blatt', 'Kariert'), lc('Taschenrechner', 'Nicht erlaubt')]) +
         '</div>';
     }
@@ -406,10 +419,10 @@
     render: function () {
       var trail = '<span class="grpc"><span data-act="toggleCorr" title="Korrektur zeigen">' + I(S.showCorrection ? 'eye' : 'eyeslash') + '</span><span data-act="toast" data-arg="Extra-Seite für die Berichtigung angelegt" style="font-size:17px">' + I('docplus') + ' Extra-Seite</span><span data-act="toast" data-arg="Note & Kommentar">' + I('sidebar') + '</span></span>';
       return nav({ back: true, title: 'Mathematik', trail: trail }) +
-        '<div class="esplit"><div class="main"><div class="strip"><span>' + CLASSROOM + ' · 4. Nov. 2026</span><span class="sp" style="flex:1"></span><span class="callout">' + I('ipad') + ' Auf diesem iPad gespeichert</span></div>' +
+        '<div class="esplit"><div class="main"><div class="strip"><span>' + CLASSROOM + ' · ' + dS(-42) + '</span><span class="sp" style="flex:1"></span><span class="callout">' + I('ipad') + ' Auf diesem iPad gespeichert</span></div>' +
         '<div class="body" style="background:#fff;padding-bottom:120px"><div data-ink="ret">' + scaled(sheet(SHEET1, returnedLayers(S.showCorrection)), 780) + '</div></div>' + pkPalette('#1e9e45') + '</div>' +
         '<div class="side">' +
-        sec(null, [row('<div><div class="cap s2">Note</div><div style="font-size:44px;font-weight:700;line-height:1.05">2</div></div><div style="margin-left:24px"><div class="cap s2">Punkte</div><div class="t3 h">10 / 12</div></div>'), row('<span class="s2 fn">Zurückgegeben am 18. Nov. 2026, 14:05</span>')]) +
+        sec(null, [row('<div><div class="cap s2">Note</div><div style="font-size:44px;font-weight:700;line-height:1.05">2</div></div><div style="margin-left:24px"><div class="cap s2">Punkte</div><div class="t3 h">10 / 12</div></div>'), row('<span class="s2 fn">Zurückgegeben am ' + dS(-28) + ', 14:05</span>')]) +
         sec('Kommentar deines Lehrers', [row('<span>Gut gemacht! Bei Aufgabe 2 nochmal genau rechnen.</span>')]) +
         sec('Berichtigung', [row('<span class="acc" style="display:flex;gap:10px;align-items:center" data-act="submitBerichtigung">' + I('plane') + ' Berichtigung abgeben</span>')],
           'Deine Berichtigung bleibt privat auf diesem iPad, bis du sie abgibst. Abgeben geht auch zu Hause: Sie wartet dann sicher auf dem iPad und geht im Schul-WLAN an deinen Lehrer.') +
@@ -425,8 +438,8 @@
     render: function () {
       return nav({ back: true, trail: '<span class="gc" data-act="toast" data-arg="Neues Heft oder neuer Ordner">' + I('plus') + ' Neu</span>' }) + '<div class="body"><div class="lt">Meine Arbeiten</div>' +
         sec('Ordner', [row('<span class="ico">' + I('folder') + '</span><span class="grow">Klassenarbeiten 9. Klasse</span><span class="s2">1</span>', { chev: true, act: 'toast', arg: 'Ordner öffnen' })]) +
-        sec('Hefte', [row('<span class="ico" style="color:var(--org)">' + I('book') + '</span><div class="grow"><div class="h">Formelsammlung</div><div class="callout s2">4 Seiten · geändert 14. Dez. 2026, 17:20</div></div>', { chev: true, act: 'toast', arg: 'Heft öffnen' })]) +
-        sec('Abgelegte Arbeiten', [row('<span class="ico">' + I('doc') + '</span><div class="grow"><div><span class="h">Mathematik</span> <span class="grn cap">' + I('sealo') + ' Berichtigung abgegeben</span></div><div class="callout s2">' + CLASSROOM + ' · 23. Sep. 2026</div></div><div style="text-align:right"><div class="t3 h">3</div><div class="cap s2">8 / 12</div></div>', { chev: true, act: 'toast', arg: 'Arbeit öffnen' })],
+        sec('Hefte', [row('<span class="ico" style="color:var(--org)">' + I('book') + '</span><div class="grow"><div class="h">Formelsammlung</div><div class="callout s2">4 Seiten · geändert ' + dS(-2) + ', 17:20</div></div>', { chev: true, act: 'toast', arg: 'Heft öffnen' })]) +
+        sec('Abgelegte Arbeiten', [row('<span class="ico">' + I('doc') + '</span><div class="grow"><div><span class="h">Mathematik</span> <span class="grn cap">' + I('sealo') + ' Berichtigung abgegeben</span></div><div class="callout s2">' + CLASSROOM + ' · ' + dS(-84) + '</div></div><div style="text-align:right"><div class="t3 h">3</div><div class="cap s2">8 / 12</div></div>', { chev: true, act: 'toast', arg: 'Arbeit öffnen' })],
           'Tipp: Halte eine Arbeit gedrückt, um sie in einen Ordner zu legen.') + '</div>';
     }
   };
@@ -493,7 +506,7 @@
         tile('Physik 10c', '24 Schüler', 'people', '1 Entwurf', 'acc', false, { act: 'toast', arg: 'In dieser Vorschau ist Mathe 9b ausgefüllt.' }) +
         tile('Physik 8b', '27 Schüler', 'people', null, null, false, { act: 'toast', arg: 'In dieser Vorschau ist Mathe 9b ausgefüllt.' }) +
         '</div><div style="margin-top:30px"><div class="hd" style="margin-bottom:12px"><span class="t3" style="display:flex;gap:10px;align-items:center"><span class="acc">' + I('cal') + '</span>Bald gelöscht</span></div>' +
-        '<div class="ecard" style="padding:16px 22px"><div class="h">Physik · Physik 10c</div><div class="s2 callout">Das Spickschutz-Protokoll wird am 12. Januar 2027 gelöscht. Die Arbeit bleibt.</div></div>' +
+        '<div class="ecard" style="padding:16px 22px"><div class="h">Physik · Physik 10c</div><div class="s2 callout">Das Spickschutz-Protokoll wird am ' + dL(27) + ' gelöscht. Die Arbeit bleibt.</div></div>' +
         '<p class="fn s2" style="margin:10px 4px 0">Deine Schule hat Löschfristen festgelegt; der Server löscht dann automatisch. Wenn etwas länger bleiben muss (z. B. wegen eines Widerspruchs), kläre das bitte rechtzeitig mit der Schulleitung.</p></div>' +
         '</div></div>';
     }
@@ -514,7 +527,7 @@
         tile('Korrigieren', 'Korrigieren, Noten, zurückgeben', 'seal', '1 beendete Arbeit', 'acc', false, { go: 't-corrlist' }) +
         tile('Mitschauen', 'Im Unterricht die Mappen-Seite sehen – nur wenn der Schüler es erlaubt', 'eyef', null, null, false, { go: 't-watch' }) +
         tile('Austeilen', 'Arbeitsblatt (PDF) direkt in die Mappen der Klasse schicken', 'plane', null, null, false, { go: 't-share' }) + '</div></div>' +
-        sec('Jetzt', [row('<span class="ico" style="color:var(--' + (run ? 'org' : 'acc') + ');font-size:26px">' + I(run ? 'playc' : 'peoplel') + '</span><div class="grow"><div class="t3 h">Mathematik</div><div class="s2">' + (run ? 'Läuft gerade – Prüfungsraum öffnen' : '16. Dez. 2026, 10:35 · Prüfungsraum öffnen') + '</div></div>', { chev: true, go: run ? 't-room' : 't-roomwait' })]) +
+        sec('Jetzt', [row('<span class="ico" style="color:var(--' + (run ? 'org' : 'acc') + ');font-size:26px">' + I(run ? 'playc' : 'peoplel') + '</span><div class="grow"><div class="t3 h">Mathematik</div><div class="s2">' + (run ? 'Läuft gerade – Prüfungsraum öffnen' : dS(0) + ', ' + hm2(START) + ' · Prüfungsraum öffnen') + '</div></div>', { chev: true, go: run ? 't-room' : 't-roomwait' })]) +
         sec(null, [row('<span class="acc" style="display:flex;gap:10px;align-items:center">' + I('personplus') + ' Schüler anlegen</span>'), row('<span class="acc" style="display:flex;gap:10px;align-items:center">' + I('peoplel') + ' Ganze Klasse anlegen</span>')],
           'Neue Schüler kommen direkt in diese Klasse. Jeder bekommt ein Start-Passwort (Zugangskarte zum Drucken).') +
         sec('Schüler in der Klasse (26)', rows, 'Nachteilsausgleich: Der Schüler bekommt in jeder Klassenarbeit dieser Klasse automatisch mehr Zeit. Das sehen nur du und der Schüler selbst.') +
@@ -534,9 +547,9 @@
       return nav({ back: true, title: 'Klassenarbeiten · ' + CLASSROOM }) + '<div class="body" style="padding-top:10px">' +
         sec(null, [row('<span class="acc" style="display:flex;gap:10px;align-items:center" data-go="t-editor">' + I('plus') + ' Neue Klassenarbeit</span>', { go: 't-editor' })]) +
         sec(null, [
-          er('Mathematik', '16. Dez. 2026, 10:35 · 45 Min.', bdg(run ? 'Läuft' : 'Freigegeben', run ? 'acc' : 'grn')),
-          er('Mathematik', '20. Jan. 2027, 08:00 · 45 Min.', bdg('Entwurf', 'org'), '<div class="cap org" style="display:flex;gap:4px;align-items:center">' + I('cal') + ' Nachschreiben: Jonas Fischer</div>', 't-examdetail'),
-          er('Mathematik', '4. Nov. 2026, 10:35 · 45 Min.', bdg('Beendet', 'gry'), null, 't-corrlist')],
+          er('Mathematik', dS(0) + ', ' + hm2(START) + ' · 45 Min.', bdg(run ? 'Läuft' : 'Freigegeben', run ? 'acc' : 'grn')),
+          er('Mathematik', dS(35) + ', 08:00 · 45 Min.', bdg('Entwurf', 'org'), '<div class="cap org" style="display:flex;gap:4px;align-items:center">' + I('cal') + ' Nachschreiben: Jonas Fischer</div>', 't-examdetail'),
+          er('Mathematik', dS(-42) + ', 10:35 · 45 Min.', bdg('Beendet', 'gry'), null, 't-corrlist')],
           'Neue Arbeiten sind zuerst ein Entwurf. Schüler sehen sie erst, wenn du sie freigibst.') + '</div>';
     }
   };
@@ -549,7 +562,7 @@
       return nav({ back: true, title: 'Mathematik' }) + '<div class="body" style="padding-top:10px">' +
         sec(null, [row('<span class="grow">Status</span>' + bdg(run ? 'Läuft' : 'Freigegeben', run ? 'acc' : 'grn'))]) +
         sec(null, [row('<span class="acc" style="font-size:18px">' + I('peoplel') + '</span><span class="t3 h grow">Prüfungsraum öffnen</span>', { chev: true, go: run ? 't-room' : 't-roomwait' })], 'Dort siehst du live, wer da ist, startest und beendest die Arbeit und lässt Nachzügler rein.') +
-        sec('Klassenarbeit', [lc('Fach', 'Mathematik'), lc('Klasse', CLASSROOM), lc('Termin', 'Mittwoch, 16. Dezember 2026 um 10:35'), lc('Dauer', '45 Minuten')]) +
+        sec('Klassenarbeit', [lc('Fach', 'Mathematik'), lc('Klasse', CLASSROOM), lc('Termin', WD[D0.getDay()] + ', ' + dL(0) + ' um ' + hm2(START)), lc('Dauer', '45 Minuten')]) +
         sec('Erlaubtes Material', [lc('Stifte', 'Füller, Bleistift'), lc('Farben', 'Blau, Schwarz'), lc('Radierer', 'Nur für Bleistift'), lc('Blatt', 'Kariert'), lc('Taschenrechner', 'Nicht erlaubt')]) +
         sec('Aufgabenblatt (1 Datei)', [row('<span class="acc">' + I('docl') + '</span><span class="grow">Klassenarbeit-Nr2.pdf</span>')], 'Schüler sehen das Aufgabenblatt erst, wenn die Arbeit startet.') + '</div>';
     }
@@ -761,7 +774,7 @@
           (r[3] ? bdg('Start-Passwort noch nicht geändert', 'org') : '') + (r[2] ? bdg(r[2], 'gry') : '') + '</div></div><span class="acc t3">' + I('more') + '</span>');
       });
       return homeNav('Petra Lorenz', 'Schul-Admin', 'gearf') + '<div class="body"><div class="lt">' + SCHOOL + '</div>' +
-        sec('Lizenz', [lc('Lizenz gültig bis', '01.09.2027 (noch 259 Tage)'), use('Lehrkräfte', 38, 60, 'person'), use('Schüler', 512, 700, 'cap'), use('Schul-Admins', 2, 2, 'gearf')], 'Plätze zählen nur aktive Konten. Entfernte Konten geben ihren Platz sofort frei.') +
+        sec('Lizenz', [lc('Lizenz gültig bis', '01.09.2027 (noch ' + daysTo(2027, 9, 1) + ' Tage)'), use('Lehrkräfte', 38, 60, 'person'), use('Schüler', 512, 700, 'cap'), use('Schul-Admins', 2, 2, 'gearf')], 'Plätze zählen nur aktive Konten. Entfernte Konten geben ihren Platz sofort frei.') +
         sec('Datensicherung', [row('<span class="grn" style="display:flex;gap:10px;align-items:center">' + I('shield') + ' Die Daten der Schule werden jede Nacht gesichert.</span>'), lc('Letzte Sicherung', 'heute, 02:00 · 184 MB'), lc('Vorhanden', '14 Sicherungen')],
           'Verschlüsselt auf dem Schul-Server. Jede Sicherung bleibt 14 Tage.') +
         '<div style="display:flex;gap:12px;margin:0 24px 24px">' + addb('Lehrkraft anlegen', 'personplus') + addb('Schüler anlegen', 'personplus') + addb('Ganze Klasse anlegen', 'peoplel') + addb('Schüler-iPads einrichten', 'qr') + '</div>' +
@@ -770,7 +783,7 @@
         sec('Löschfristen', [row('<span class="grow">Arbeiten</span><span class="s2">' + S.work + ' Monate nach der Rückgabe</span><span class="stp"><span data-act="ret" data-arg="work,-1">−</span><span data-act="ret" data-arg="work,1">+</span></span>'),
           row('<span class="grow">Spickschutz-Protokoll</span><span class="s2">' + S.proto + ' ' + (S.proto === 1 ? 'Monat' : 'Monate') + ' nach dem Ende</span><span class="stp"><span data-act="ret" data-arg="proto,-1">−</span><span data-act="ret" data-arg="proto,1">+</span></span>'),
           (S.proto > S.work ? row('<span class="red">Das Protokoll darf nicht länger bleiben als die Arbeit.</span>') : ''),
-          lc('Bald gelöscht (30 Tage)', '<span class="org">3 Arbeiten, 2 Protokolle</span>'), lc('Zuletzt aufgeräumt', '16. Dez. 2026, 06:00')].filter(Boolean),
+          lc('Bald gelöscht (30 Tage)', '<span class="org">3 Arbeiten, 2 Protokolle</span>'), lc('Zuletzt aufgeräumt', dS(NOW0 >= 6.5 * 3600 ? 0 : -1) + ', 06:00')].filter(Boolean),
           'Der Server löscht selbst: die ganze Arbeit (Schrift, Korrektur, Note, Aufgabenblatt) und das Protokoll. Lehrkräfte sehen 30 Tage vorher, welche ihrer Arbeiten bald gelöscht werden.') + '</div>';
     }
   };
@@ -784,7 +797,7 @@
   // ---------- Darstellung ----------
   function statusBar() {
     var t = hhmm(nowSec());
-    return '<div class="sb"><span data-clock>' + t + '</span><span class="dt">Mittwoch 16. Dez.</span><span>ExamClass</span><span class="r">' + I('wifi') + '<span class="bat">100</span></span></div>';
+    return '<div class="sb"><span data-clock>' + t + '</span><span class="dt" data-date>' + sbDate() + '</span><span>ExamClass</span><span class="r">' + I('wifi') + '<span class="bat">100</span></span></div>';
   }
   function chainTo(id) {
     var chain = [id], cur = SCR[id];
@@ -1086,6 +1099,7 @@
   setInterval(function () {
     var t = ec.querySelector('[data-timer]'); if (t) t.textContent = remText();
     var c = ec.querySelector('[data-clock]'); if (c) c.textContent = hhmm(nowSec());
+    var dd = ec.querySelector('[data-date]'); if (dd) { var ds = sbDate(); if (dd.textContent !== ds) dd.textContent = ds; }
   }, 1000);
 
   // Start: Schüler schreibt Klassenarbeit (wie das bisherige Bild)

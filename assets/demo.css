@@ -23,6 +23,9 @@
 .ipadf{position:relative;background:#1d1f23;border-radius:min(4.2vw,40px);padding:min(1.7vw,16px);box-shadow:0 40px 60px rgba(11,22,38,.22),0 8px 16px rgba(11,22,38,.10),inset 0 0 0 1.5px #3a3d44}
 .ipadf::before{content:"";position:absolute;top:50%;left:min(.7vw,6px);width:min(.5vw,5px);height:min(.5vw,5px);border-radius:50%;background:#2c2f35;transform:translateY(-50%)}
 .ipads{position:relative;aspect-ratio:1180/820;border-radius:min(2.2vw,20px);overflow:hidden;background:#000;isolation:isolate}
+/* Home-Leiste unten auf dem Bildschirm (wie bei iPads ohne Home-Taste) */
+.ipads::after{content:"";position:absolute;left:50%;bottom:.98%;width:25.4%;height:.61%;min-height:3px;border-radius:99px;background:rgba(0,0,0,.85);transform:translateX(-50%);z-index:50;pointer-events:none}
+.ipads:has(.ec.dark)::after{background:rgba(255,255,255,.9)}
 .ipads>.ec{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0;transform:scale(var(--s,.7))}
 
 /* ---------- Bildschirm (iPadOS-Farben) ---------- */

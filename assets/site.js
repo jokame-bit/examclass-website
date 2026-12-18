@@ -114,4 +114,21 @@
 
   var y = document.getElementById('jahr');
   if (y) y.textContent = new Date().getFullYear();
+
+  // iPad-Bilder: oben links stehen immer die aktuelle Uhrzeit und das Datum (wie auf einem echten iPad)
+  var clocks = document.querySelectorAll('svg.ipad [data-clock]');
+  var dates = document.querySelectorAll('svg.ipad [data-date]');
+  if (clocks.length || dates.length) {
+    var WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+    var MON = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+    var tick = function () {
+      var d = new Date(), m = d.getMinutes();
+      var t = d.getHours() + ':' + (m < 10 ? '0' : '') + m;
+      var dt = WD[d.getDay()] + ' ' + d.getDate() + '. ' + MON[d.getMonth()];
+      clocks.forEach(function (c) { if (c.textContent !== t) c.textContent = t; });
+      dates.forEach(function (c) { if (c.textContent !== dt) c.textContent = dt; });
+    };
+    tick();
+    setInterval(tick, 5000);
+  }
 })();
